@@ -30,7 +30,6 @@ mod system {
         static mach_task_self_: u32;
         fn getuid() -> u32;
         fn geteuid() -> u32;
-        fn setuid(uid: u32) -> i32;
         fn pid_for_task(task: u32, pid: *mut i32) -> i32;
         fn proc_pidinfo(pid: i32, flavor: i32, arg: u64, buffer: *mut u32, size: i32) -> i32;
         fn proc_pidpath(pid: i32, buffer: *mut u8, size: u32) -> i32;
@@ -130,12 +129,10 @@ mod system {
         if unsafe { task_for_pid(mach_task_self_, pid, &mut task) } != 0 {
             return Err("no_access");
         }
-        // The rights were only needed to get hold of the game: give them up.
-        let (real, effective) = ids();
-        // SAFETY: plain calls; afterwards nothing here is privileged, for good.
-        if real != 0 && effective == 0 && unsafe { setuid(real) != 0 || setuid(0) == 0 } {
-            return Err("no_access");
-        }
+        // The installed reader keeps its rights while it reads, as the password
+        // route does: after giving them up it could no longer list the memory.
+        // It ends as soon as it has answered.
+        let (real, _) = ids();
         // Started by a person: a name can be faked and a process number reused,
         // so ask the process actually held who it is, before reading anything.
         if real != 0 {

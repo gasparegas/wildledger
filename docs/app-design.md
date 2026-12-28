@@ -55,7 +55,8 @@ window. It then
 - serves only the person who installed it, and takes its request on standard
   input, never a file path;
 - looks only for that person's own Arena process;
-- gives up its rights as soon as it holds the game, before reading;
+- checks that the process it holds is that person's Arena, then reads it with
+  the same rights the password route has, and ends;
 - is replaced (one more password) when the app's copy differs;
 - is removed by a button in the app;
 - is used only while it is intact (owned by root, set-uid, same program,

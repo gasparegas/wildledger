@@ -288,7 +288,7 @@ pub fn run(input: &Path, open: impl FnOnce() -> Result<Box<dyn Memory>, &'static
 /// The installed reader takes its request on standard input, never as a path.
 pub fn run_piped(input: impl Read, open: impl FnOnce() -> Result<Box<dyn Memory>, &'static str>,
                  progress: &mut dyn FnMut(u8)) -> Value {
-    // The game is opened, and the rights given up, before anything the caller sent is read.
+    // The game is opened and checked before anything the caller sent is read.
     match open() {
         Ok(memory) => answer(parse(input), || Ok(memory), progress),
         Err(code) => json!({"ok": false, "error": code}),
@@ -303,6 +303,10 @@ fn answer(request: Option<Request>, open: impl FnOnce() -> Result<Box<dyn Memory
         Ok(memory) => memory,
         Err(code) => return failed(code),
     };
+    // A real game always has memory to list: seeing none means being refused.
+    if memory.regions().is_empty() {
+        return failed("no_access");
+    }
     let found = search(memory.as_ref(), &request, progress);
     if !memory.alive() {
         return failed("arena_not_running");

@@ -1,5 +1,5 @@
 //! What the guide needs to know about the game, and how to start it.
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::Command;
 
 /// Steam only starts its games through Steam; the others are started directly.
@@ -29,6 +29,7 @@ pub fn running() -> bool {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+    use std::path::Path;
 
     #[test]
     fn steam_games_go_through_steam_and_others_open_directly() {

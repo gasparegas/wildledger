@@ -173,3 +173,15 @@ fn progress_is_written_only_to_an_ordinary_file_that_is_already_there() {
     wildledger_scan::report(&link, 7);
     assert_eq!(std::fs::read_to_string(&target).unwrap(), "keep", "links are not followed");
 }
+
+#[test]
+fn seeing_no_memory_at_all_is_a_refusal_not_an_empty_collection() {
+    struct Nothing;
+    impl wildledger_scan::Memory for Nothing {
+        fn regions(&self) -> Vec<(u64, u64)> { Vec::new() }
+        fn read(&self, _: u64, _: u64) -> Vec<u8> { Vec::new() }
+    }
+    let input = br#"{"known":[1,2,3],"search":[1,2,3],"refs":{}}"#;
+    let answer = wildledger_scan::run_piped(&input[..], || Ok(Box::new(Nothing)), &mut |_| {});
+    assert_eq!(answer["error"], "no_access");
+}
