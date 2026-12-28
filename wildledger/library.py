@@ -1,0 +1,114 @@
+"""What you own, what a deck still needs, how complete each set is."""
+import json
+import re
+import time
+from collections import Counter
+from pathlib import Path
+
+from .cards import RARITY_ORDER, name_key
+
+PLAYSET = 4
+BASICS = {"plains", "island", "swamp", "mountain", "forest", "wastes"}
+DECK_LINE = re.compile(
+    r"^\s*(\d+)x?\s+(.+?)(?:\s+\([A-Za-z0-9_-]+\)(?:\s+\S+)?)?\s*$")
+SIDE_HEADERS = {"sideboard", "riserva"}
+MAIN_HEADERS = {"deck", "mazzo", "commander", "comandante", "companion", "compagno"}
+
+
+def save_collection(path: Path, counts: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = {"updated": int(time.time()), "cards": {str(k): v for k, v in counts.items()}}
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(body), encoding="utf-8")
+    temporary.replace(path)
+
+
+def load_collection(path: Path) -> tuple:
+    if not path.exists():
+        return {}, 0
+    body = json.loads(path.read_text(encoding="utf-8"))
+    return {int(k): v for k, v in body["cards"].items()}, body.get("updated", 0)
+
+
+class Library:
+    def __init__(self, cards: dict, counts: dict):
+        self.cards = cards
+        self.counts = counts
+        self.owned = Counter()
+        for card_id, qty in counts.items():
+            if card_id in cards:
+                self.owned[name_key(cards[card_id].name)] += qty
+        self.printings = {}
+        for card in cards.values():
+            self.printings.setdefault(name_key(card.name), []).append(card)
+
+    def cheapest(self, key: str):
+        """The printing that costs the lowest wildcard."""
+        options = [c for c in self.printings.get(key, []) if c.rarity]
+        return min(options, key=lambda c: (RARITY_ORDER[c.rarity], -c.id)) if options else None
+
+    def missing(self, wanted: dict) -> dict:
+        """wanted: name key -> copies. Returns the cards short and wildcard totals."""
+        cards, wildcards = [], Counter()
+        for key, qty in wanted.items():
+            if key in BASICS:
+                continue
+            short = qty - min(self.owned[key], qty)
+            if not short:
+                continue
+            card = self.cheapest(key)
+            rarity = card.rarity if card else "unknown"
+            if rarity == "basic":
+                continue
+            wildcards[rarity] += short
+            cards.append({"key": key, "id": card.id if card else None,
+                          "need": short, "have": self.owned[key], "rarity": rarity})
+        cards.sort(key=lambda c: (-RARITY_ORDER.get(c["rarity"], 9), c["key"]))
+        return {"cards": cards, "wildcards": dict(wildcards)}
+
+    def wanted_from_zones(self, zones: dict) -> dict:
+        wanted = Counter()
+        for counts in zones.values():
+            for card_id, qty in counts.items():
+                card = self.cards.get(int(card_id))
+                if card:
+                    wanted[name_key(card.name)] += qty
+        return dict(wanted)
+
+    def parse_decklist(self, text: str, localized: dict = None) -> tuple:
+        """Read an Arena-style list. Returns (wanted, lines not understood)."""
+        by_local = {name_key(n): name_key(self.cards[i].name)
+                    for i, n in (localized or {}).items() if i in self.cards}
+        wanted, unknown = Counter(), []
+        for line in text.splitlines():
+            bare = line.strip().casefold().rstrip(":")
+            if not bare or bare in SIDE_HEADERS or bare in MAIN_HEADERS:
+                continue
+            match = DECK_LINE.match(line)
+            key = name_key(match.group(2)) if match else ""
+            if key not in self.printings and key not in BASICS:
+                key = by_local.get(key, "")
+            if not key:
+                unknown.append(line.strip())
+                continue
+            wanted[key] += int(match.group(1))
+        return dict(wanted), unknown
+
+    def set_completion(self) -> list:
+        sets = {}
+        for card in self.cards.values():
+            if not card.primary or card.rarity in ("", "basic") or not card.set:
+                continue
+            row = sets.setdefault(card.set, {}).setdefault(card.rarity, [0, 0, 0])
+            row[0] += min(self.counts.get(card.id, 0), PLAYSET)
+            row[1] += PLAYSET
+            row[2] = max(row[2], card.id)
+        result = []
+        for code, rows in sets.items():
+            have = sum(r[0] for r in rows.values())
+            total = sum(r[1] for r in rows.values())
+            result.append({"set": code, "have": have, "total": total,
+                           "newest": max(r[2] for r in rows.values()),
+                           "rarities": {k: r[:2] for k, r in rows.items()}})
+        # Sets you have started come first, the most complete on top.
+        return sorted(result, key=lambda s: (-s["have"] / s["total"], -s["newest"]))

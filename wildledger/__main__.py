@@ -1,0 +1,72 @@
+"""python -m wildledger         open the app
+python -m wildledger scan    read your collection from Arena (sudo on macOS)
+"""
+import argparse
+import os
+import sys
+import webbrowser
+
+from . import APP_NAME, arena_log, finder, memory, paths
+from .app import App
+from .cards import CardDatabase
+from .library import save_collection
+from .server import make_server
+
+
+def drop_root() -> None:
+    """Become the person who ran sudo again, so a planted link cannot make
+    root overwrite a system file and your data does not end up owned by root."""
+    uid, gid = os.environ.get("SUDO_UID"), os.environ.get("SUDO_GID")
+    if uid and gid and os.geteuid() == 0:
+        os.setgroups([])
+        os.setgid(int(gid))
+        os.setuid(int(uid))
+
+
+def scan() -> int:
+    cards = CardDatabase(paths.card_database()).cards
+    decks = arena_log.read_account(paths.log_dir())["decks"]
+    if not decks:
+        print("No decks in the log. In Arena: Options > Account > Detailed Logs, then restart it.")
+        return 1
+    arena = memory.open_arena()
+    print("Reading Arena's memory, this can take a few minutes...", flush=True)
+    found = finder.find_collection(arena, decks, cards, progress=lambda m: print(m, flush=True))
+    drop_root()  # reading needed sudo; writing your files must not
+    if not found:
+        print("Collection not found. Open the Decks screen in Arena and try again.")
+        return 1
+    counts, matched, total = found
+    target = paths.data_dir() / "collection.json"
+    save_collection(target, counts)
+    print(f"Done: {len(counts)} different cards, {sum(counts.values())} copies "
+          f"({matched}/{total} cards from your decks recognised).")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="wildledger", description=APP_NAME)
+    parser.add_argument("command", nargs="?", default="open", choices=["open", "scan"])
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--no-browser", action="store_true")
+    args = parser.parse_args()
+    try:
+        if args.command == "scan":
+            return scan()
+        server = make_server(App(), args.port)
+    except (FileNotFoundError, PermissionError, memory.ProcessNotFound, ValueError, OSError) as error:
+        print(error)
+        return 1
+    url = f"http://127.0.0.1:{server.server_address[1]}"
+    print(f"{APP_NAME} is running at {url}  (Ctrl+C to stop)")
+    if not args.no_browser:
+        webbrowser.open(url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

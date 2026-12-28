@@ -1,0 +1,100 @@
+"""Card data, read from the SQLite database Arena ships with."""
+import re
+import sqlite3
+from dataclasses import dataclass
+from pathlib import Path
+
+LANGS = {"en": "enUS", "it": "itIT", "fr": "frFR", "de": "deDE",
+         "es": "esES", "pt": "ptBR", "ja": "jaJP", "ko": "koKR"}
+RARITIES = {1: "basic", 2: "common", 3: "uncommon", 4: "rare", 5: "mythic"}
+RARITY_ORDER = {name: rank for rank, name in RARITIES.items()}
+COLORS = {"1": "W", "2": "U", "3": "B", "4": "R", "5": "G"}
+TYPES = {"1": "artifact", "2": "creature", "3": "enchantment", "4": "instant",
+         "5": "land", "8": "planeswalker", "10": "sorcery", "14": "battle"}
+
+
+@dataclass(frozen=True)
+class Card:
+    id: int
+    name: str
+    set: str
+    number: str
+    rarity: str
+    colors: tuple = ()
+    types: tuple = ()
+    cost: str = ""
+    cmc: int = 0
+    primary: bool = True
+
+
+def name_key(name: str) -> str:
+    """Match a card across printings: front face, without the rebalanced mark."""
+    front = name.split(" //")[0].strip()
+    return (front[2:] if front.startswith("A-") else front).casefold()
+
+
+def parse_cost(text: str) -> tuple:
+    """Arena writes {1}{W}{B} as 'o1oWoB'."""
+    symbols = [s.strip("()") for s in (text or "").split("o") if s]
+    cmc = sum(int(s) if s.isdigit() else 0 if s == "X" else 1 for s in symbols)
+    return "".join("{%s}" % s for s in symbols), cmc
+
+
+class CardDatabase:
+    def __init__(self, path: Path):
+        self.path = Path(path)
+        self.cards = self._load()
+        self._names = {}
+
+    def _connect(self):
+        return sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)
+
+    def _load(self) -> dict:
+        english = self.names("en", cache=False)
+        con = self._connect()
+        try:
+            rows = con.execute(
+                "SELECT GrpId, TitleId, ExpansionCode, CollectorNumber, Rarity, "
+                "Colors, Types, OldSchoolManaText, IsPrimaryCard "
+                "FROM Cards WHERE IsToken = 0").fetchall()
+        finally:
+            con.close()
+        cards = {}
+        for grp, title, code, number, rarity, colors, types, mana, primary in rows:
+            name = english.get(title)
+            if not name:
+                continue
+            cost, cmc = parse_cost(mana)
+            cards[grp] = Card(
+                grp, name, code or "", number or "", RARITIES.get(rarity, ""),
+                tuple(COLORS[c] for c in (colors or "").split(",") if c in COLORS),
+                tuple(TYPES[t] for t in (types or "").split(",") if t in TYPES),
+                cost, cmc, bool(primary))
+        return cards
+
+    def names(self, lang: str, cache: bool = True) -> dict:
+        """TitleId -> card name in the given language."""
+        if cache and lang in self._names:
+            return self._names[lang]
+        con = self._connect()
+        try:
+            # Lowest "Formatted" variant last, so that it wins.
+            rows = con.execute(
+                f"SELECT LocId, Loc FROM Localizations_{LANGS[lang]} "
+                "WHERE LocId IN (SELECT TitleId FROM Cards) ORDER BY Formatted DESC")
+            names = {loc_id: re.sub(r"<[^>]+>", "", text) for loc_id, text in rows}
+        finally:
+            con.close()
+        if cache:
+            self._names[lang] = names
+        return names
+
+    def localized(self, lang: str) -> dict:
+        """GrpId -> card name in the given language."""
+        names = self.names(lang)
+        con = self._connect()
+        try:
+            rows = con.execute("SELECT GrpId, TitleId FROM Cards").fetchall()
+        finally:
+            con.close()
+        return {grp: names[title] for grp, title in rows if title in names}

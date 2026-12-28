@@ -1,0 +1,80 @@
+# Wildledger
+
+Your MTG Arena collection, on your own computer: browse every card you own,
+see what a deck is missing, track sets and export to Excel.
+
+No account, no upload, no third-party Python packages.
+
+> **Read this first.** To get your full collection, Wildledger reads the memory
+> of the running game. It never writes to it, but Wizards' Terms of Use do not
+> allow unauthorised software that reads the game. Using it is your choice and
+> your risk, including the risk to your account.
+
+## What you get
+
+- **Collection**: card grid with images, search in your language, filters by
+  colour, rarity, type and set.
+- **Decks**: your own decks, plus "paste a list" to see the missing cards and
+  wildcards by rarity.
+- **Sets**: how much of each set you own.
+- **Export**: Excel (`.xlsx`), CSV, JSON and deck-builder text.
+- Card names in English, Italian, French, German, Spanish, Portuguese,
+  Japanese and Korean. The interface is in English and Italian.
+
+## Requirements
+
+Python 3.9 or newer, and MTG Arena installed. In Arena turn on
+*Options → Account → Detailed Logs (Plugin Support)* and restart the game.
+
+## Use it
+
+```bash
+git clone https://github.com/gasparegas/wildledger.git
+cd wildledger
+```
+
+With Arena open, read your collection. On macOS this needs `sudo`, because the
+system only lets an administrator read another program:
+
+```bash
+sudo python3 -m wildledger scan
+```
+
+On Windows, from a terminal: `python -m wildledger scan`.
+
+Then open the app (no `sudo`):
+
+```bash
+python3 -m wildledger
+```
+
+The collection is recognised using the cards in your own decks, so you never
+type a card name. It takes a few minutes. Run `scan` again after opening packs.
+
+## Status
+
+Early version. The collection reader has been used on macOS. **The Windows
+reader has not been tried on a real installation yet**: reports are welcome.
+
+## Privacy
+
+The server listens only on your computer. The one outside request is made by
+your browser, to [Scryfall](https://scryfall.com), for card images.
+Your data is stored in `~/Library/Application Support/Wildledger` (macOS) or
+`%APPDATA%\Wildledger` (Windows).
+
+## Development
+
+```bash
+python3 -m unittest
+```
+
+## Credits and legal
+
+The memory-reading technique follows
+[MTGA-collection-exporter](https://github.com/NthPhantom10/MTGA-collection-exporter)
+(see `NOTICE`). Code is under the MIT licence.
+
+Wildledger is unofficial Fan Content permitted under the Fan Content Policy.
+Not approved/endorsed by Wizards. Portions of the materials used are property
+of Wizards of the Coast. ©Wizards of the Coast LLC.

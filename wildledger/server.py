@@ -1,0 +1,83 @@
+"""A small web server that only this computer can reach."""
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from .cards import LANGS
+
+WEB = Path(__file__).parent / "web"
+STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
+          "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+          "/style.css": ("style.css", "text/css; charset=utf-8")}
+MAX_BODY = 100_000
+CSP = ("default-src 'self'; img-src 'self' https://api.scryfall.com https://cards.scryfall.io; "
+       "frame-ancestors 'none'")
+
+
+def make_server(app, port: int) -> ThreadingHTTPServer:
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def _send(self, status, content_type, body, extra=None):
+            self.send_response(status)
+            headers = {"Content-Type": content_type, "Content-Length": str(len(body)),
+                       "Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff",
+                       "Cache-Control": "no-store", **(extra or {})}
+            for name, value in headers.items():
+                self.send_header(name, value)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _json(self, value, status=200):
+            self._send(status, "application/json", json.dumps(value).encode())
+
+        def _local(self) -> bool:
+            # Stops a web page from reaching us through a domain pointed at 127.0.0.1.
+            port = self.server.server_address[1]
+            return self.headers.get("Host") in (f"127.0.0.1:{port}", f"localhost:{port}")
+
+        def _handle(self, work):
+            if not self._local():
+                return self._json({"error": "forbidden"}, 403)
+            url = urlparse(self.path)
+            lang = parse_qs(url.query).get("lang", ["en"])[0]
+            try:
+                work(url.path, lang if lang in LANGS else "en")
+            except Exception as error:  # shown to the person using the app
+                self._json({"error": str(error)}, 500)
+
+        def do_GET(self):
+            def work(path, lang):
+                if path in STATIC:
+                    name, content_type = STATIC[path]
+                    return self._send(200, content_type, (WEB / name).read_bytes())
+                if path == "/api/summary":
+                    return self._json(app.summary())
+                if path == "/api/cards":
+                    return self._json(app.collection(lang))
+                if path == "/api/decks":
+                    return self._json(app.decks(lang))
+                if path == "/api/sets":
+                    return self._json(app.sets())
+                if path.startswith("/export/") and path[8:] in ("csv", "xlsx", "json", "txt"):
+                    name, content_type, body = app.export(path[8:], lang)
+                    return self._send(200, content_type, body,
+                                      {"Content-Disposition": f'attachment; filename="{name}"'})
+                self._json({"error": "not found"}, 404)
+
+            self._handle(work)
+
+        def do_POST(self):
+            def work(path, lang):
+                length = int(self.headers.get("Content-Length") or 0)
+                if (path != "/api/analyze" or not 0 <= length <= MAX_BODY
+                        or self.headers.get("Content-Type") != "application/json"):
+                    return self._json({"error": "bad request"}, 400)
+                text = json.loads(self.rfile.read(length)).get("text", "")
+                self._json(app.analyze(str(text), lang))
+
+            self._handle(work)
+
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
