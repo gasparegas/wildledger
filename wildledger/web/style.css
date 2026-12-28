@@ -148,3 +148,6 @@ button:disabled { opacity: .4; cursor: default; }
 @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -40% 0; } }
 @keyframes rise { from { transform: translateY(8px); opacity: 0; } }
 [hidden] { display: none !important; }
+.verdict { font-size: 1.1em; font-weight: 600; }
+.warn { border: 1px solid var(--line); border-left: 4px solid #e0a93e; border-radius: 6px; padding: 8px 12px; max-width: 760px; }
+.verdict .cost { margin-left: 4px; display: inline-flex; vertical-align: middle; }

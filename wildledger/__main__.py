@@ -2,7 +2,9 @@
 python -m wildledger scan    read your collection from Arena (sudo on macOS)
 """
 import argparse
+import errno
 import os
+import sqlite3
 import sys
 import webbrowser
 
@@ -28,7 +30,9 @@ def scan() -> int:
     cards = CardDatabase(paths.card_database()).cards
     decks = arena_log.read_account(paths.log_dir())["decks"]
     if not decks:
-        print("No decks in the log. In Arena: Options > Account > Detailed Logs, then restart it.")
+        print("No decks of yours were found in Arena's log. Check two things:\n"
+              "  1. In Arena: Options > Account > Detailed Logs is on, then restart Arena.\n"
+              "  2. You have built at least one deck of your own (starter decks do not count).")
         return 1
     arena = memory.open_arena()
     print("Reading Arena's memory, this can take a few minutes...", flush=True)
@@ -65,7 +69,15 @@ def main() -> int:
         if args.demo:
             app = App(app.db, *make_demo(app.db.cards, paths.log_dir()))
         server = make_server(app, args.port)
+    except sqlite3.Error:
+        print("Arena's card database could not be read. Open Arena, let it finish "
+              "updating, then try again.")
+        return 1
     except (FileNotFoundError, PermissionError, memory.ProcessNotFound, ValueError, OSError) as error:
+        if getattr(error, "errno", None) == errno.EADDRINUSE or getattr(error, "winerror", None) == 10048:
+            print(f"Port {args.port} is in use: Wildledger is probably open already at "
+                  f"http://127.0.0.1:{args.port}\nTo open a second copy, add --port 8766.")
+            return 1
         print(error)
         return 1
     url = f"http://127.0.0.1:{server.server_address[1]}"

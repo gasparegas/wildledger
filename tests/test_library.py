@@ -57,6 +57,20 @@ class BestSetTest(unittest.TestCase):
         self.assertEqual(plan["unreachable"], ["a"])
 
 
+class RobustnessTest(unittest.TestCase):
+    def test_damaged_collection_is_set_aside(self):
+        for text in ("{", "{}", '{"cards": 3}'):
+            path = Path(tempfile.mkdtemp()) / "collection.json"
+            path.write_text(text, encoding="utf-8")
+            self.assertEqual(load_collection(path), ({}, 0), text)
+            self.assertFalse(path.exists())
+
+    def test_only_a_playset_is_worth_crafting(self):
+        cards = {1: Card(1, "Bolt", "AAA", "1", "common"), 2: Card(2, "Rats", "AAA", "2", "common")}
+        library = Library(cards, {1: 1}, frozenset({"rats"}))
+        self.assertEqual(library.missing({"bolt": 40, "rats": 9})["wildcards"], {"common": 12})
+
+
 class ShadowCopyTest(unittest.TestCase):
     def test_old_rebalanced_records_are_not_counted_twice(self):
         cards = {1: Card(1, "Cloister Gargoyle", "AFR", "7", "uncommon"),

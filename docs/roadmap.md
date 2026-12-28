@@ -14,7 +14,7 @@ search syntax (`t: o: r: c: s: mv q`).
 
 ## Sprint 3: publish
 - Collection scan confirmed on macOS and on a Windows machine.
-- Tests run automatically on both systems.
+- Tests run automatically on macOS, Windows and Linux (workflow written, not yet run).
 - Downloadable builds that need no Python.
 - Screenshots and a short demo in the README, first release.
 
@@ -27,7 +27,8 @@ Wildcard plan across several decks, a demo collection, a locally made picture
 of your collection.
 
 ## Later ideas
-- Copy limits for Timeless restricted cards.
+- Read collections of accounts that only have Brawl or starter decks.
+- Read a deck's sideboard separately and compare two lists card by card.
 
 ## Not planned
 Overlay, match tracking, draft assistant, accounts, scraping deck sites.

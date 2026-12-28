@@ -1,5 +1,6 @@
 """Where Arena keeps its files and where Wildledger keeps yours."""
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -26,6 +27,16 @@ def log_dir() -> Path:
     return user_home() / "Library/Logs/Wizards Of The Coast/MTGA"
 
 
+def steam_libraries(steam: Path) -> list:
+    """Every folder Steam installs games into, including other drives."""
+    try:
+        text = (steam / "steamapps/libraryfolders.vdf").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return []
+    return [Path(p.replace("\\\\", "\\")) / "steamapps/common/MTGA"
+            for p in re.findall(r'"path"\s+"([^"]+)"', text)]
+
+
 def install_dirs() -> list:
     if os.environ.get("ARENA_DIR"):
         return [Path(os.environ["ARENA_DIR"])]
@@ -34,11 +45,13 @@ def install_dirs() -> list:
                  os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")]
         tails = ["Wizards of the Coast/MTGA", "Steam/steamapps/common/MTGA",
                  "Epic Games/MagicTheGathering"]
-        return [Path(b) / t for b in bases for t in tails]
+        return [Path(b) / t for b in bases for t in tails] + [
+            found for b in bases for found in steam_libraries(Path(b) / "Steam")]
     home = user_home()
     return [home / "Library/Application Support/Steam/steamapps/common/MTGA",
             home / "Library/Application Support/com.wizards.mtga",
-            Path("/Users/Shared/Epic Games/MagicTheGathering")]
+            Path("/Users/Shared/Epic Games/MagicTheGathering"),
+            *steam_libraries(home / "Library/Application Support/Steam")]
 
 
 def card_database() -> Path:

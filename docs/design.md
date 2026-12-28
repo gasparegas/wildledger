@@ -1,4 +1,4 @@
-# Wildledger (working name): design
+# Wildledger: design
 
 A free program that runs on your own computer and shows your MTG Arena
 collection: what you own, what your decks are missing and how complete each set

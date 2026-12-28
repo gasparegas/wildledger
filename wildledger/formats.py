@@ -41,9 +41,13 @@ def read_formats(folder: Path, cache: Path) -> dict:
         cache.write_text(json.dumps(found), encoding="utf-8")
         return found
     try:
-        return json.loads(cache.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
+        saved = json.loads(cache.read_text(encoding="utf-8"))
+        if all(isinstance(rules["legalSets"], list) and isinstance(rules["bannedTitleIds"], list)
+               and isinstance(rules["allowedTitleIds"], list) for rules in saved.values()):
+            return saved
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return {}
 
 
 def legal_names(cards: dict, formats: dict) -> dict:

@@ -41,10 +41,15 @@ def save_collection(path: Path, counts: dict) -> None:
 
 
 def load_collection(path: Path) -> tuple:
+    """A damaged file is set aside: a new scan can always replace it."""
     if not path.exists():
         return {}, 0
-    body = json.loads(path.read_text(encoding="utf-8"))
-    return {int(k): v for k, v in body["cards"].items()}, body.get("updated", 0)
+    try:
+        body = json.loads(path.read_text(encoding="utf-8"))
+        return {int(k): int(v) for k, v in body["cards"].items()}, int(body.get("updated", 0))
+    except (ValueError, KeyError, TypeError, AttributeError):
+        path.replace(path.with_name(path.name + ".damaged"))
+        return {}, 0
 
 
 def real_copies(cards: dict, counts: dict) -> dict:
@@ -65,7 +70,8 @@ def new_copies(current: dict, previous: dict) -> dict:
 
 
 class Library:
-    def __init__(self, cards: dict, counts: dict):
+    def __init__(self, cards: dict, counts: dict, unlimited: frozenset = frozenset()):
+        self.unlimited = unlimited  # name keys a deck may hold in any number
         counts = real_copies(cards, counts)
         self.cards = cards
         self.counts = counts
@@ -89,6 +95,8 @@ class Library:
         for key, qty in wanted.items():
             if key in BASICS:
                 continue
+            if key not in self.unlimited:
+                qty = min(qty, PLAYSET)  # more copies than a deck can hold are not worth crafting
             short = qty - min(self.owned[key], qty)
             if not short:
                 continue
@@ -154,10 +162,11 @@ class Library:
             for index, (name, wanted) in enumerate(waiting):
                 cost, crafted = Counter(), {}
                 for card in self.missing(wanted)["cards"]:
-                    extra = wanted[card["key"]] - have[card["key"]]
+                    target = self.owned[card["key"]] + card["need"]
+                    extra = target - have[card["key"]]
                     if extra > 0:
                         cost[card["rarity"]] += extra
-                        crafted[card["key"]] = wanted[card["key"]]
+                        crafted[card["key"]] = target
                 if all(n <= left[rarity] for rarity, n in cost.items()):
                     # Spare the rarest wildcards first.
                     price = tuple(cost[r] for r in ("unknown", "mythic", "rare", "uncommon", "common"))

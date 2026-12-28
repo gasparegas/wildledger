@@ -1,4 +1,5 @@
 """The data behind every page, gathered from the database, the log and the scan."""
+import os
 import shlex
 import sys
 import time
@@ -7,15 +8,19 @@ from pathlib import Path
 from . import arena_log, export, paths
 from .cards import LANGS, CardDatabase, name_key
 from .formats import copy_limits, legal_names, read_formats
-from .library import Library, load_collection, new_copies, previous_path, real_copies
+from .library import PLAYSET, Library, load_collection, new_copies, previous_path, real_copies
 
 PROJECT = Path(__file__).resolve().parent.parent
 
 
 def scan_command() -> str:
     if sys.platform == "win32":
-        return f'cd "{PROJECT}"; python -m wildledger scan'
-    return f"cd {shlex.quote(str(PROJECT))} && sudo python3 -m wildledger scan"
+        # Two lines work in both cmd and PowerShell; "&&" and ";" each fail in one.
+        return f'cd "{PROJECT}"\npy -3 -B -m wildledger scan'
+    # sudo drops the environment, so custom folders have to be named again.
+    kept = "".join(f"{name}={shlex.quote(os.environ[name])} "
+                   for name in ("ARENA_DIR", "WILDLEDGER_HOME") if os.environ.get(name))
+    return f"cd {shlex.quote(str(PROJECT))} && sudo {kept}python3 -B -m wildledger scan"
 
 
 BASIC_TYPES = {"plains": "W", "island": "U", "swamp": "B", "mountain": "R", "forest": "G"}
@@ -129,6 +134,8 @@ class App:
             for key in wanted:
                 card = library.cheapest(key)
                 limit = self._limits[fmt].get(key)
+                if limit is None and key not in library.unlimited and card and card.rarity != "basic":
+                    limit = PLAYSET
                 if card and key not in names:
                     out.append(self._describe(card.id, lang)["name"])
                 elif card and limit and wanted[key] > limit:
@@ -136,9 +143,18 @@ class App:
             result[fmt] = sorted(out)
         return result
 
+    def unlimited(self) -> frozenset:
+        """Cards whose own rules allow more than four copies."""
+        if getattr(self, "_unlimited", None) is None:
+            english = self.rules("en")
+            self._unlimited = frozenset(
+                name_key(c.name) for i, c in self.db.cards.items()
+                if "a deck can have" in english.get(i, "").casefold())
+        return self._unlimited
+
     def _library(self):
         counts, updated = load_collection(self.data / "collection.json")
-        return Library(self.db.cards, counts), updated
+        return Library(self.db.cards, counts, self.unlimited()), updated
 
     def _gained(self, counts: dict) -> dict:
         previous, _ = load_collection(previous_path(self.data / "collection.json"))

@@ -1,6 +1,7 @@
 """A small web server that only this computer can reach."""
 import gzip
 import json
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -98,4 +99,8 @@ def make_server(app, port: int) -> ThreadingHTTPServer:
 
             self._handle(work)
 
-    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    class Server(ThreadingHTTPServer):
+        # On Windows "reuse address" lets a second copy take the same port silently.
+        allow_reuse_address = sys.platform != "win32"
+
+    return Server(("127.0.0.1", port), Handler)

@@ -36,6 +36,7 @@ No account, no upload, no third-party Python packages.
 - **Guide**: wildcards, rarity, the Vault and formats in plain words.
 - Interface, card names and card text in English, Italian, French, German,
   Spanish, Portuguese, Japanese and Korean.
+- A one-line answer on every deck: what to craft, and whether your wildcards cover it.
 - Move between cards with the arrow keys, press / to search; the page tells
   you when a new scan is ready.
 - Usable with a keyboard and a screen reader; nothing is shown by colour alone.
@@ -63,12 +64,18 @@ Open Arena, then in the `wildledger` folder:
 Want a look first? `python3 -m wildledger --demo` shows an invented
 collection and needs no password.
 
-From a terminal: `sudo python3 -m wildledger scan` (Windows:
-`python -m wildledger scan`), then `python3 -m wildledger`. macOS asks for your
+From a terminal: `sudo python3 -B -m wildledger scan` (Windows:
+`py -3 -m wildledger scan`), then `python3 -m wildledger`. macOS asks for your
 password during the scan because only an administrator may read another program.
 
 The collection is recognised using the cards in your own decks, so you never
 type a card name. It takes a few minutes. Run `scan` again after opening packs.
+This needs at least one deck you built yourself, with a few different cards in
+four copies; accounts with only starter or Brawl decks cannot be read yet.
+
+Arena is looked for in the standard, Steam (any library) and Epic folders. If
+yours is elsewhere, set `ARENA_DIR` to the `MTGA` folder, after `sudo` on macOS:
+`sudo ARENA_DIR=/path/to/MTGA python3 -B -m wildledger scan`.
 
 ## Status
 
@@ -77,8 +84,9 @@ reader has not been tried on a real installation yet**: reports are welcome.
 
 ## Privacy
 
-The server listens only on your computer. The one outside request is made by
-your browser, to [Scryfall](https://scryfall.com), for card images.
+The server listens only on your computer. Your browser makes the only outside
+requests, to [Scryfall](https://scryfall.com): the list of set names and the card
+images, so Scryfall can tell which cards you look at.
 Your data is stored in `~/Library/Application Support/Wildledger` (macOS) or
 `%APPDATA%\Wildledger` (Windows).
 
