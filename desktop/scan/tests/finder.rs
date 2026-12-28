@@ -124,7 +124,7 @@ fn the_installed_reader_opens_the_game_before_reading_the_request() {
             panic!("read while still privileged");
         }
     }
-    let answer = wildledger_scan::run_piped(Untouched, || Err("arena_not_running"));
+    let answer = wildledger_scan::run_piped(Untouched, || Err("arena_not_running"), &mut |_| {});
     assert_eq!(answer["error"], "arena_not_running");
 }
 
@@ -139,4 +139,37 @@ fn another_users_process_is_not_accepted() {
     assert!(!same_user(mine, me + 1));
     assert!(!same_user(1, me), "launchd belongs to root");
     assert!(program_name(mine).unwrap().starts_with("finder"));
+}
+
+#[test]
+fn progress_only_moves_forward_and_stays_within_bounds() {
+    struct Blank;
+    impl wildledger_scan::Memory for Blank {
+        fn regions(&self) -> Vec<(u64, u64)> { (0..400).map(|n| (n * 4096, 4096)).collect() }
+        fn read(&self, _: u64, length: u64) -> Vec<u8> { vec![0; length as usize] }
+    }
+    let input = br#"{"known":[1,2,3],"search":[1,2,3],"refs":{}}"#;
+    let mut seen = Vec::new();
+    wildledger_scan::run_piped(&input[..], || Ok(Box::new(Blank)), &mut |p| seen.push(p));
+    assert_eq!(seen.last(), Some(&100));
+    assert!(seen.windows(2).all(|w| w[0] < w[1]), "{seen:?}");
+}
+
+#[cfg(unix)]
+#[test]
+fn progress_is_written_only_to_an_ordinary_file_that_is_already_there() {
+    let dir = std::env::temp_dir().join(format!("wl-progress-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let (file, link, target) = (dir.join("progress"), dir.join("link"), dir.join("target"));
+    wildledger_scan::report(&file, 5);
+    assert!(!file.exists(), "never created");
+    std::fs::write(&file, "").unwrap();
+    wildledger_scan::report(&file, 5);
+    wildledger_scan::report(&file, 6);
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), "5\n6\n");
+    std::fs::write(&target, "keep").unwrap();
+    std::os::unix::fs::symlink(&target, &link).unwrap();
+    wildledger_scan::report(&link, 7);
+    assert_eq!(std::fs::read_to_string(&target).unwrap(), "keep", "links are not followed");
 }

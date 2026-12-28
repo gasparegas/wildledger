@@ -206,7 +206,10 @@ const TEXT = {
   "installPrompt": "Wildledger will install its small reader, so that it can read your Arena collection without asking again.",
   "removeReader": "Remove the reader",
   "removePrompt": "Wildledger will remove the reader it installed.",
-  "removed": "Reader removed."
+  "removed": "Reader removed.",
+  "scanWaiting": "Waiting for permission and getting ready",
+  "scanReading": "Reading Arena: {p}%",
+  "scanNote": "Keep Arena open. It can take a few minutes and may finish before 100%."
  },
  "it": {
   "collection": "Collezione",
@@ -413,7 +416,10 @@ const TEXT = {
   "installPrompt": "Wildledger installerà il suo piccolo lettore, per leggere la collezione di Arena senza chiederlo di nuovo.",
   "removeReader": "Rimuovi il lettore",
   "removePrompt": "Wildledger rimuoverà il lettore che ha installato.",
-  "removed": "Lettore rimosso."
+  "removed": "Lettore rimosso.",
+  "scanWaiting": "In attesa del permesso e preparazione",
+  "scanReading": "Lettura di Arena: {p}%",
+  "scanNote": "Lascia Arena aperto. Può richiedere qualche minuto e può finire prima del 100%."
  },
  "fr": {
   "collection": "Collection",
@@ -620,7 +626,10 @@ const TEXT = {
   "installPrompt": "Wildledger va installer son petit lecteur pour lire votre collection Arena sans redemander.",
   "removeReader": "Retirer le lecteur",
   "removePrompt": "Wildledger va retirer le lecteur qu’il a installé.",
-  "removed": "Lecteur retiré."
+  "removed": "Lecteur retiré.",
+  "scanWaiting": "En attente de l’autorisation et préparation",
+  "scanReading": "Lecture d’Arena : {p} %",
+  "scanNote": "Laissez Arena ouvert. Cela peut prendre quelques minutes et finir avant 100 %."
  },
  "de": {
   "collection": "Sammlung",
@@ -827,7 +836,10 @@ const TEXT = {
   "installPrompt": "Wildledger installiert seinen kleinen Leser, um deine Arena-Sammlung ohne erneute Nachfrage zu lesen.",
   "removeReader": "Leser entfernen",
   "removePrompt": "Wildledger entfernt den installierten Leser.",
-  "removed": "Leser entfernt."
+  "removed": "Leser entfernt.",
+  "scanWaiting": "Warten auf die Erlaubnis und Vorbereitung",
+  "scanReading": "Arena wird gelesen: {p} %",
+  "scanNote": "Lass Arena geöffnet. Das kann einige Minuten dauern und vor 100 % fertig sein."
  },
  "es": {
   "collection": "Colección",
@@ -1034,7 +1046,10 @@ const TEXT = {
   "installPrompt": "Wildledger instalará su pequeño lector para leer tu colección de Arena sin volver a preguntar.",
   "removeReader": "Quitar el lector",
   "removePrompt": "Wildledger quitará el lector que instaló.",
-  "removed": "Lector quitado."
+  "removed": "Lector quitado.",
+  "scanWaiting": "Esperando el permiso y preparando",
+  "scanReading": "Leyendo Arena: {p} %",
+  "scanNote": "Deja Arena abierto. Puede tardar unos minutos y terminar antes del 100 %."
  },
  "pt": {
   "collection": "Coleção",
@@ -1241,7 +1256,10 @@ const TEXT = {
   "installPrompt": "O Wildledger vai instalar seu pequeno leitor para ler sua coleção do Arena sem perguntar de novo.",
   "removeReader": "Remover o leitor",
   "removePrompt": "O Wildledger vai remover o leitor que instalou.",
-  "removed": "Leitor removido."
+  "removed": "Leitor removido.",
+  "scanWaiting": "Aguardando a permissão e preparando",
+  "scanReading": "Lendo o Arena: {p}%",
+  "scanNote": "Deixe o Arena aberto. Pode levar alguns minutos e terminar antes de 100%."
  },
  "ja": {
   "collection": "コレクション",
@@ -1448,7 +1466,10 @@ const TEXT = {
   "installPrompt": "Wildledgerは、次回から確認せずにコレクションを読めるよう、小さな読み取りツールをインストールします。",
   "removeReader": "読み取りツールを削除",
   "removePrompt": "Wildledgerはインストールした読み取りツールを削除します。",
-  "removed": "削除しました。"
+  "removed": "削除しました。",
+  "scanWaiting": "許可の確認と準備中",
+  "scanReading": "アリーナを読み込み中: {p}%",
+  "scanNote": "アリーナは開いたままにしてください。数分かかることがあり、100%になる前に終わる場合もあります。"
  },
  "ko": {
   "collection": "컬렉션",
@@ -1655,6 +1676,9 @@ const TEXT = {
   "installPrompt": "Wildledger가 다시 묻지 않고 컬렉션을 읽도록 작은 리더를 설치합니다.",
   "removeReader": "리더 제거",
   "removePrompt": "Wildledger가 설치한 리더를 제거합니다.",
-  "removed": "리더를 제거했습니다."
+  "removed": "리더를 제거했습니다.",
+  "scanWaiting": "권한 확인 및 준비 중",
+  "scanReading": "아레나 읽는 중: {p}%",
+  "scanNote": "아레나를 켜 두세요. 몇 분 걸릴 수 있으며 100% 전에 끝날 수도 있습니다."
  }
 };

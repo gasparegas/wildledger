@@ -158,3 +158,5 @@ p.advice { padding-top: 12px; }
 .art.failed { animation: none; }
 .bar label { align-self: center; }
 th a { color: inherit; }
+
+#scan progress { width: min(32rem, 100%); height: 0.8rem; }

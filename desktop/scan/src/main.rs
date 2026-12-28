@@ -14,7 +14,9 @@ fn main() {
             let input = std::env::args_os().nth(1).map(PathBuf::from).unwrap_or_default();
             run(&input, memory::open_arena)
         }
-        Caller::Installed => run_piped(std::io::stdin().lock(), memory::open_arena),
+        Caller::Installed => {
+            run_piped(std::io::stdin().lock(), memory::open_arena, &mut |percent| eprintln!("{percent}"))
+        }
         Caller::Refused => serde_json::json!({"ok": false, "error": "no_access"}),
     };
     println!("{answer}");

@@ -91,7 +91,13 @@ pub fn remove(prompt: &str) -> Result<(), String> {
 /// Run the installed reader, handing it the request on standard input.
 pub fn start(request: &Path) -> Result<String, String> {
     let input = std::fs::File::open(request).map_err(|_| "scan_failed")?;
-    let out = Command::new(HELPER).stdin(Stdio::from(input)).output().map_err(|_| "scan_failed")?;
+    // It reports how far it got on standard error, which goes into our own file.
+    let progress = std::fs::OpenOptions::new().append(true).open(request.with_file_name("progress"));
+    let out = Command::new(HELPER)
+        .stdin(Stdio::from(input))
+        .stderr(progress.map_or_else(|_| Stdio::null(), Stdio::from))
+        .output()
+        .map_err(|_| "scan_failed")?;
     if out.status.success() {
         Ok(String::from_utf8_lossy(&out.stdout).into_owned())
     } else {

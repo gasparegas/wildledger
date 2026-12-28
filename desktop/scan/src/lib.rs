@@ -136,6 +136,36 @@ fn tables(data: &[u8], known: &HashSet<u32>, mut found: impl FnMut(&Counts)) {
 }
 
 pub fn find_collection(memory: &dyn Memory, request: &Request) -> Option<Found> {
+    search(memory, request, &mut |_| {})
+}
+
+/// Append one percentage to a file the app made. This may run as root: nothing
+/// is created, no link is followed and only an ordinary user's file is written.
+pub fn report(file: &Path, percent: u8) {
+    use std::io::Write;
+    let mut options = std::fs::OpenOptions::new();
+    options.append(true);
+    #[cfg(target_os = "macos")]
+    std::os::unix::fs::OpenOptionsExt::custom_flags(&mut options, 0x100 | 0x4); // O_NOFOLLOW | O_NONBLOCK
+    #[cfg(all(unix, not(target_os = "macos")))]
+    if std::fs::symlink_metadata(file).is_ok_and(|m| m.is_symlink()) {
+        return;
+    }
+    let Ok(mut handle) = options.open(file) else { return };
+    let Ok(info) = handle.metadata() else { return };
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if info.uid() == 0 || info.nlink() != 1 {
+            return;
+        }
+    }
+    if info.is_file() {
+        let _ = writeln!(handle, "{percent}");
+    }
+}
+
+fn search(memory: &dyn Memory, request: &Request, progress: &mut dyn FnMut(u8)) -> Option<Found> {
     let refs = &request.refs;
     let needles: Vec<(u32, [u8; 8])> = request.search.iter().map(|&id| {
         let mut needle = [0; 8];
@@ -146,10 +176,16 @@ pub fn find_collection(memory: &dyn Memory, request: &Request) -> Option<Found> 
     let finders: Vec<_> = needles.iter().map(|(id, n)| (*id, memmem::Finder::new(n))).collect();
     let mut best = Counts::default();
     let mut rank = (0usize, 0usize, 0i64);
-    for (base, size) in memory.regions() {
-        if size > MAX_REGION {
-            continue;
+    let regions: Vec<_> = memory.regions().into_iter().filter(|(_, size)| *size <= MAX_REGION).collect();
+    let total = regions.iter().map(|(_, size)| size).sum::<u64>().max(1);
+    let (mut done, mut shown) = (0u64, 0u8);
+    for (base, size) in regions {
+        let percent = (done * 100 / total) as u8;
+        if percent > shown {
+            shown = percent;
+            progress(percent);
         }
+        done += size;
         let data = memory.read(base, size);
         if finders.iter().filter(|(_, f)| f.find(&data).is_some()).count() < 3 {
             continue;
@@ -188,6 +224,7 @@ pub fn find_collection(memory: &dyn Memory, request: &Request) -> Option<Found> 
             break;
         }
     }
+    progress(100);
     if (rank.0 as f64) < (0.3 * refs.len() as f64).max(3.0) {
         return None;
     }
@@ -244,26 +281,29 @@ fn read_request(path: &Path) -> Option<Request> {
 
 /// The whole job of the program: one JSON answer.
 pub fn run(input: &Path, open: impl FnOnce() -> Result<Box<dyn Memory>, &'static str>) -> Value {
-    answer(read_request(input), open)
+    let file = input.with_file_name("progress");
+    answer(read_request(input), open, &mut |percent| report(&file, percent))
 }
 
 /// The installed reader takes its request on standard input, never as a path.
-pub fn run_piped(input: impl Read, open: impl FnOnce() -> Result<Box<dyn Memory>, &'static str>) -> Value {
+pub fn run_piped(input: impl Read, open: impl FnOnce() -> Result<Box<dyn Memory>, &'static str>,
+                 progress: &mut dyn FnMut(u8)) -> Value {
     // The game is opened, and the rights given up, before anything the caller sent is read.
     match open() {
-        Ok(memory) => answer(parse(input), || Ok(memory)),
+        Ok(memory) => answer(parse(input), || Ok(memory), progress),
         Err(code) => json!({"ok": false, "error": code}),
     }
 }
 
-fn answer(request: Option<Request>, open: impl FnOnce() -> Result<Box<dyn Memory>, &'static str>) -> Value {
+fn answer(request: Option<Request>, open: impl FnOnce() -> Result<Box<dyn Memory>, &'static str>,
+          progress: &mut dyn FnMut(u8)) -> Value {
     let failed = |code: &str| json!({"ok": false, "error": code});
     let Some(request) = request else { return failed("bad_input") };
     let memory = match open() {
         Ok(memory) => memory,
         Err(code) => return failed(code),
     };
-    let found = find_collection(memory.as_ref(), &request);
+    let found = search(memory.as_ref(), &request, progress);
     if !memory.alive() {
         return failed("arena_not_running");
     }

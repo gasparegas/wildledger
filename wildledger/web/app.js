@@ -199,19 +199,44 @@ function updateButton() {
 async function update() {
   if (updating) return;
   updating = true;
+  scan = { since: Date.now(), percent: null };
+  outcome = "";
+  const timer = setInterval(async () => {
+    scan.percent = await desktop.invoke("scan_progress").catch(() => null) ?? scan.percent;
+    const shown = document.getElementById("scan");
+    if (shown) shown.replaceWith(scanBar());
+  }, 1000);
   render();
   try {
     const found = await desktop.invoke("update_collection", { lang, remember: remember() });
     summary = null;
     for (const key of Object.keys(cache)) delete cache[key];
-    toast(t("updateDone", { n: found.cards, c: found.copies }));
+    outcome = t("updateDone", { n: found.cards, c: found.copies });
+    toast(outcome);
   } catch (code) {
     const problem = { arena_not_running: "errRunning", no_access: "errAccess", not_found: "errFound", no_decks: "errDecks" };
     // Cancelling the password window is a choice, not an error.
-    if (code !== "cancelled" && code !== "busy") toast(t(problem[code] || "errFailed"));
+    if (code !== "cancelled" && code !== "busy") {
+      outcome = t(problem[code] || "errFailed");
+      toast(outcome);
+    }
   }
+  clearInterval(timer);
   updating = false;
   render();
+}
+
+// A scan takes minutes: show that it is moving, and how it ended.
+let scan = { since: 0, percent: null }, outcome = "";
+function scanBar() {
+  if (!updating) return outcome ? el("p", { class: "news", role: "status" }, outcome) : "";
+  const bar = el("progress", { max: "100", "aria-label": t("updating") });
+  if (scan.percent !== null) bar.value = scan.percent;
+  const seconds = Math.round((Date.now() - scan.since) / 1000);
+  const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  return el("div", { id: "scan" }, bar,
+    el("p", {}, scan.percent === null ? t("scanWaiting") : t("scanReading", { p: scan.percent }), " (", time, ")"),
+    el("p", { class: "muted" }, t("scanNote")));
 }
 
 // The installed reader: asked for once, always by choice, always removable.
@@ -249,7 +274,7 @@ function welcome() {
 
 function updateHelp(open) {
   if (desktop) return el("div", { class: "update" }, open ? el("p", {}, t("welcome2")) : "", updateButton(),
-    readerChoice(), whyPassword(open), removeButton());
+    scanBar(), readerChoice(), whyPassword(open), removeButton());
   return el("details", { class: "update", open },
     el("summary", {}, t("howUpdate")),
     el("p", {}, t(summary.updated ? "rescan" : "empty")),

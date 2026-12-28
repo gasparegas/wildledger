@@ -77,6 +77,11 @@ fn counts(answer: &str) -> Result<CardCounts, String> {
         .ok_or("scan_failed".into())
 }
 
+/// The last percentage the scan wrote.
+pub fn progress(file: &Path) -> Option<u8> {
+    std::fs::read_to_string(file).ok()?.lines().last()?.trim().parse().ok().filter(|p| *p <= 100)
+}
+
 /// Looking needs no rights, so it is done before asking for any.
 pub fn arena_running() -> bool {
     if cfg!(target_os = "macos") {
@@ -92,6 +97,7 @@ pub fn collect(input: &Value, running: bool, run: impl FnOnce(&Path) -> Result<S
         return Err("arena_not_running".into());
     }
     let (_guard, path) = private_file(input.to_string().as_bytes()).map_err(|_| "scan_failed")?;
+    std::fs::File::create(path.with_file_name("progress")).map_err(|_| "scan_failed")?;
     counts(&run(&path)?)
 }
 

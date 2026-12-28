@@ -32,6 +32,8 @@ fn sentence(lang: &str, key: &str) -> String {
 struct Shared {
     engine: Mutex<slot::Slot>,
     scanning: AtomicBool,
+    /// Where the running scan writes how far it got.
+    progress: Mutex<Option<PathBuf>>,
 }
 
 impl Shared {
@@ -89,6 +91,17 @@ fn installed() -> bool {
     false
 }
 
+fn watch(shared: &Shared, input: &Path) {
+    if let Ok(mut slot) = shared.progress.lock() {
+        *slot = Some(input.with_file_name("progress"));
+    }
+}
+
+#[tauri::command]
+fn scan_progress(shared: State<Shared>) -> Option<u8> {
+    scan_run::progress(shared.progress.lock().ok()?.as_deref()?)
+}
+
 fn scan(shared: &Shared, lang: &str, remember: bool) -> Result<Value, String> {
     let program = scan_program()?;
     // The engine is not held while the person types the password and the scan runs.
@@ -101,7 +114,10 @@ fn scan(shared: &Shared, lang: &str, remember: bool) -> Result<Value, String> {
             reader::install(&program, PROGRAM, &sentence(lang, "installPrompt"))?;
         }
         if installed() {
-            match scan_run::collect(&input, running, reader::start) {
+            match scan_run::collect(&input, running, |file| {
+                watch(shared, file);
+                reader::start(file)
+            }) {
                 // Refused: ask for the password as if nothing were installed.
                 Err(code) if code == "no_access" => {}
                 Err(code) => return Err(code),
@@ -110,7 +126,10 @@ fn scan(shared: &Shared, lang: &str, remember: bool) -> Result<Value, String> {
         }
     }
     let prompt = sentence(lang, "passwordPrompt");
-    let counts = scan_run::collect(&input, running, |file| scan_run::start(&program, file, &prompt))?;
+    let counts = scan_run::collect(&input, running, |file| {
+        watch(shared, file);
+        scan_run::start(&program, file, &prompt)
+    })?;
     shared.engine(|engine| engine.save_scan(&counts))
 }
 
@@ -144,7 +163,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(Shared::default())
         .invoke_handler(tauri::generate_handler![api, save_export, save_image, store_get, store_set, update_collection,
-                                                 reader_status, remove_reader])
+                                                 reader_status, remove_reader, scan_progress])
         .run(tauri::generate_context!())
         .expect("the window could not be opened");
 }
