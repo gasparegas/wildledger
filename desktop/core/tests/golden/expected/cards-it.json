@@ -1,0 +1,184 @@
+[
+ {
+  "id": 101,
+  "name": "Sangue Squisito",
+  "english": "Exquisite Blood",
+  "set": "AAA",
+  "number": "1",
+  "rarity": "rare",
+  "colors": [
+   "B"
+  ],
+  "types": [
+   "enchantment"
+  ],
+  "cost": "{4}{B}",
+  "cmc": 5,
+  "count": 2,
+  "owned": 2,
+  "text": "Ogni volta che un avversario perde punti vita, guadagni altrettanti punti vita.",
+  "text_en": "Whenever an opponent loses life, you gain that much life.",
+  "new": 1,
+  "formats": [
+   "standard",
+   "pioneer",
+   "historic",
+   "timeless"
+  ]
+ },
+ {
+  "id": 201,
+  "name": "Compagno di Ajani",
+  "english": "Ajani's Pridemate",
+  "set": "BBB",
+  "number": "7",
+  "rarity": "uncommon",
+  "colors": [
+   "W"
+  ],
+  "types": [
+   "creature"
+  ],
+  "cost": "{1}{W}",
+  "cmc": 2,
+  "count": 1,
+  "owned": 2,
+  "text": "",
+  "text_en": "",
+  "new": 1,
+  "formats": [
+   "standard",
+   "pioneer",
+   "historic",
+   "timeless"
+  ]
+ },
+ {
+  "id": 102,
+  "name": "Compagno di Ajani",
+  "english": "Ajani's Pridemate",
+  "set": "AAA",
+  "number": "2",
+  "rarity": "common",
+  "colors": [
+   "W"
+  ],
+  "types": [
+   "creature"
+  ],
+  "cost": "{1}{W}",
+  "cmc": 2,
+  "count": 1,
+  "owned": 2,
+  "text": "{T}: Aggiungi {W}.",
+  "text_en": "{T}: Add {W}.",
+  "new": 0,
+  "formats": [
+   "standard",
+   "pioneer",
+   "historic",
+   "timeless"
+  ]
+ },
+ {
+  "id": 103,
+  "name": "Palude",
+  "english": "Swamp",
+  "set": "AAA",
+  "number": "3",
+  "rarity": "basic",
+  "colors": [],
+  "types": [
+   "land"
+  ],
+  "cost": "",
+  "cmc": 0,
+  "count": 9,
+  "owned": 9,
+  "text": "",
+  "text_en": "",
+  "new": 0,
+  "formats": [
+   "standard",
+   "pioneer",
+   "historic",
+   "timeless"
+  ]
+ },
+ {
+  "id": 104,
+  "name": "Angelo di Prova",
+  "english": "A-Test Angel // Back",
+  "set": "AAA",
+  "number": "4",
+  "rarity": "mythic",
+  "colors": [
+   "B",
+   "W"
+  ],
+  "types": [
+   "creature"
+  ],
+  "cost": "{X}{B}{W}",
+  "cmc": 2,
+  "count": 4,
+  "owned": 4,
+  "text": "",
+  "text_en": "",
+  "new": 4,
+  "formats": [
+   "historic",
+   "timeless"
+  ]
+ },
+ {
+  "id": 105,
+  "name": "Colonia di Ratti",
+  "english": "Rat Colony",
+  "set": "BBB",
+  "number": "8",
+  "rarity": "common",
+  "colors": [
+   "R"
+  ],
+  "types": [
+   "creature"
+  ],
+  "cost": "{1}{R}",
+  "cmc": 2,
+  "count": 6,
+  "owned": 6,
+  "text": "Un mazzo può avere un numero qualsiasi di Colonie di Ratti.",
+  "text_en": "A deck can have any number of cards named Rat Colony.",
+  "new": 6,
+  "formats": [
+   "pioneer",
+   "historic"
+  ]
+ },
+ {
+  "id": 106,
+  "name": "Bestia Bandita",
+  "english": "Banned Beast",
+  "set": "BBB",
+  "number": "9",
+  "rarity": "rare",
+  "colors": [
+   "G"
+  ],
+  "types": [
+   "creature"
+  ],
+  "cost": "{2}{G}{G}",
+  "cmc": 4,
+  "count": 1,
+  "owned": 1,
+  "text": "",
+  "text_en": "",
+  "new": 1,
+  "formats": [
+   "historic",
+   "timeless"
+  ]
+ }
+]

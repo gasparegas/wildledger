@@ -1,0 +1,52 @@
+{
+ "id": 104,
+ "name": "A-Test Angel // Back",
+ "english": "A-Test Angel // Back",
+ "set": "AAA",
+ "number": "4",
+ "rarity": "mythic",
+ "colors": [
+  "B",
+  "W"
+ ],
+ "types": [
+  "creature"
+ ],
+ "cost": "{X}{B}{W}",
+ "cmc": 2,
+ "faces": [
+  {
+   "name": "A-Test Angel // Back",
+   "type_line": "",
+   "rules": [],
+   "power": "",
+   "toughness": "",
+   "cost": "{X}{B}{W}"
+  },
+  {
+   "name": "Rat Colony",
+   "type_line": "Creature — Rat",
+   "rules": [
+    "A deck can have any number of cards named Rat Colony."
+   ],
+   "power": "2",
+   "toughness": "1",
+   "cost": "{1}{R}"
+  }
+ ],
+ "formats": [
+  "historic",
+  "timeless"
+ ],
+ "owned": 4,
+ "cheapest": "mythic",
+ "printings": [
+  {
+   "id": 104,
+   "set": "AAA",
+   "number": "4",
+   "rarity": "mythic",
+   "count": 4
+  }
+ ]
+}

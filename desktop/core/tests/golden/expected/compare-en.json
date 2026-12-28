@@ -1,0 +1,91 @@
+{
+ "main": {
+  "rows": [
+   {
+    "key": "ajani's pridemate",
+    "id": 102,
+    "a": 4,
+    "b": 0,
+    "have": 2,
+    "name": "Ajani's Pridemate"
+   },
+   {
+    "key": "banned beast",
+    "id": 106,
+    "a": 0,
+    "b": 5,
+    "have": 1,
+    "name": "Banned Beast"
+   },
+   {
+    "key": "exquisite blood",
+    "id": 101,
+    "a": 4,
+    "b": 2,
+    "have": 2,
+    "name": "Exquisite Blood"
+   },
+   {
+    "key": "lone spell",
+    "id": 107,
+    "a": 0,
+    "b": 2,
+    "have": 0,
+    "name": "Lone Spell"
+   },
+   {
+    "key": "rat colony",
+    "id": 105,
+    "a": 0,
+    "b": 30,
+    "have": 6,
+    "name": "Rat Colony"
+   },
+   {
+    "key": "swamp",
+    "id": 103,
+    "a": 20,
+    "b": 0,
+    "have": 9,
+    "name": "Swamp"
+   },
+   {
+    "key": "test angel",
+    "id": 104,
+    "a": 2,
+    "b": 0,
+    "have": 4,
+    "name": "A-Test Angel // Back"
+   }
+  ],
+  "shared": 2
+ },
+ "side": {
+  "rows": [
+   {
+    "key": "lone spell",
+    "id": 107,
+    "a": 2,
+    "b": 0,
+    "have": 0,
+    "name": "Lone Spell"
+   }
+  ],
+  "shared": 0
+ },
+ "unknown": [
+  "not a card"
+ ],
+ "wildcards": [
+  {
+   "rare": 2,
+   "common": 2,
+   "mythic": 2
+  },
+  {
+   "common": 24,
+   "rare": 3,
+   "mythic": 2
+  }
+ ]
+}

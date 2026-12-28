@@ -1,0 +1,65 @@
+{
+ "total": 39,
+ "unknown": [],
+ "illegal": {
+  "standard": [
+   "Bestia Bandita",
+   "Colonia di Ratti",
+   "Magia Solitaria"
+  ],
+  "pioneer": [
+   "Bestia Bandita"
+  ],
+  "historic": [
+   "Bestia Bandita (max 4)",
+   "Magia Solitaria (max 1)"
+  ],
+  "timeless": [
+   "Bestia Bandita (max 4)",
+   "Colonia di Ratti",
+   "Magia Solitaria"
+  ]
+ },
+ "missing": {
+  "cards": [
+   {
+    "key": "lone spell",
+    "id": 107,
+    "need": 2,
+    "have": 0,
+    "rarity": "mythic",
+    "name": "Magia Solitaria",
+    "english": "Lone Spell",
+    "set": "BBB",
+    "number": "10"
+   },
+   {
+    "key": "banned beast",
+    "id": 106,
+    "need": 3,
+    "have": 1,
+    "rarity": "rare",
+    "name": "Bestia Bandita",
+    "english": "Banned Beast",
+    "set": "BBB",
+    "number": "9"
+   },
+   {
+    "key": "rat colony",
+    "id": 105,
+    "need": 24,
+    "have": 6,
+    "rarity": "common",
+    "name": "Colonia di Ratti",
+    "english": "Rat Colony",
+    "set": "BBB",
+    "number": "8"
+   }
+  ],
+  "wildcards": {
+   "common": 24,
+   "rare": 3,
+   "mythic": 2
+  }
+ }
+}

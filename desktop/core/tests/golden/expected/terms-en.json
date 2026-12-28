@@ -1,0 +1,20 @@
+{
+ "colors": {
+  "C": "C",
+  "W": "W",
+  "U": "U",
+  "B": "Black",
+  "R": "R",
+  "G": "G"
+ },
+ "types": {
+  "artifact": "artifact",
+  "creature": "creature",
+  "enchantment": "Enchantment",
+  "instant": "instant",
+  "land": "land",
+  "planeswalker": "planeswalker",
+  "sorcery": "sorcery",
+  "battle": "battle"
+ }
+}

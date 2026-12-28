@@ -1,0 +1,50 @@
+[
+ {
+  "set": "AAA",
+  "have": 7,
+  "total": 16,
+  "newest": 108,
+  "rarities": {
+   "rare": [
+    2,
+    4
+   ],
+   "common": [
+    1,
+    4
+   ],
+   "mythic": [
+    4,
+    4
+   ],
+   "uncommon": [
+    0,
+    4
+   ]
+  }
+ },
+ {
+  "set": "BBB",
+  "have": 6,
+  "total": 16,
+  "newest": 201,
+  "rarities": {
+   "uncommon": [
+    1,
+    4
+   ],
+   "common": [
+    4,
+    4
+   ],
+   "rare": [
+    1,
+    4
+   ],
+   "mythic": [
+    0,
+    4
+   ]
+  }
+ }
+]

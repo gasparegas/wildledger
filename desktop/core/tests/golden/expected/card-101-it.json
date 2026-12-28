@@ -1,0 +1,45 @@
+{
+ "id": 101,
+ "name": "Sangue Squisito",
+ "english": "Exquisite Blood",
+ "set": "AAA",
+ "number": "1",
+ "rarity": "rare",
+ "colors": [
+  "B"
+ ],
+ "types": [
+  "enchantment"
+ ],
+ "cost": "{4}{B}",
+ "cmc": 5,
+ "faces": [
+  {
+   "name": "Sangue Squisito",
+   "type_line": "Incantesimo",
+   "rules": [
+    "Ogni volta che un avversario perde punti vita, guadagni altrettanti punti vita."
+   ],
+   "power": "",
+   "toughness": "",
+   "cost": "{4}{B}"
+  }
+ ],
+ "formats": [
+  "standard",
+  "pioneer",
+  "historic",
+  "timeless"
+ ],
+ "owned": 2,
+ "cheapest": "rare",
+ "printings": [
+  {
+   "id": 101,
+   "set": "AAA",
+   "number": "1",
+   "rarity": "rare",
+   "count": 2
+  }
+ ]
+}

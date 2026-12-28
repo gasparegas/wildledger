@@ -1,0 +1,43 @@
+{
+ "id": 105,
+ "name": "Rat Colony",
+ "english": "Rat Colony",
+ "set": "BBB",
+ "number": "8",
+ "rarity": "common",
+ "colors": [
+  "R"
+ ],
+ "types": [
+  "creature"
+ ],
+ "cost": "{1}{R}",
+ "cmc": 2,
+ "faces": [
+  {
+   "name": "Rat Colony",
+   "type_line": "Creature — Rat",
+   "rules": [
+    "A deck can have any number of cards named Rat Colony."
+   ],
+   "power": "2",
+   "toughness": "1",
+   "cost": "{1}{R}"
+  }
+ ],
+ "formats": [
+  "pioneer",
+  "historic"
+ ],
+ "owned": 6,
+ "cheapest": "common",
+ "printings": [
+  {
+   "id": 105,
+   "set": "BBB",
+   "number": "8",
+   "rarity": "common",
+   "count": 6
+  }
+ ]
+}

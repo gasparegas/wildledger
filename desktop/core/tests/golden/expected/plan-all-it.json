@@ -1,0 +1,22 @@
+{
+ "closest": null,
+ "combined": {
+  "cards": [],
+  "wildcards": {}
+ },
+ "order": [
+  {
+   "name": "Small",
+   "wildcards": {},
+   "cards": []
+  }
+ ],
+ "unreachable": [],
+ "left": {
+  "common": 2,
+  "uncommon": 1,
+  "rare": 3,
+  "mythic": 0
+ },
+ "unknown": []
+}

@@ -1,0 +1,45 @@
+{
+ "id": 101,
+ "name": "Exquisite Blood",
+ "english": "Exquisite Blood",
+ "set": "AAA",
+ "number": "1",
+ "rarity": "rare",
+ "colors": [
+  "B"
+ ],
+ "types": [
+  "enchantment"
+ ],
+ "cost": "{4}{B}",
+ "cmc": 5,
+ "faces": [
+  {
+   "name": "Exquisite Blood",
+   "type_line": "Enchantment",
+   "rules": [
+    "Whenever an opponent loses life, you gain that much life."
+   ],
+   "power": "",
+   "toughness": "",
+   "cost": "{4}{B}"
+  }
+ ],
+ "formats": [
+  "standard",
+  "pioneer",
+  "historic",
+  "timeless"
+ ],
+ "owned": 2,
+ "cheapest": "rare",
+ "printings": [
+  {
+   "id": 101,
+   "set": "AAA",
+   "number": "1",
+   "rarity": "rare",
+   "count": 2
+  }
+ ]
+}

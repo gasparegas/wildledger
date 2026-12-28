@@ -1,0 +1,184 @@
+[
+ {
+  "id": 101,
+  "name": "Exquisite Blood",
+  "english": "Exquisite Blood",
+  "set": "AAA",
+  "number": "1",
+  "rarity": "rare",
+  "colors": [
+   "B"
+  ],
+  "types": [
+   "enchantment"
+  ],
+  "cost": "{4}{B}",
+  "cmc": 5,
+  "count": 2,
+  "owned": 2,
+  "text": "Whenever an opponent loses life, you gain that much life.",
+  "text_en": "",
+  "new": 1,
+  "formats": [
+   "standard",
+   "pioneer",
+   "historic",
+   "timeless"
+  ]
+ },
+ {
+  "id": 201,
+  "name": "Ajani's Pridemate",
+  "english": "Ajani's Pridemate",
+  "set": "BBB",
+  "number": "7",
+  "rarity": "uncommon",
+  "colors": [
+   "W"
+  ],
+  "types": [
+   "creature"
+  ],
+  "cost": "{1}{W}",
+  "cmc": 2,
+  "count": 1,
+  "owned": 2,
+  "text": "",
+  "text_en": "",
+  "new": 1,
+  "formats": [
+   "standard",
+   "pioneer",
+   "historic",
+   "timeless"
+  ]
+ },
+ {
+  "id": 102,
+  "name": "Ajani's Pridemate",
+  "english": "Ajani's Pridemate",
+  "set": "AAA",
+  "number": "2",
+  "rarity": "common",
+  "colors": [
+   "W"
+  ],
+  "types": [
+   "creature"
+  ],
+  "cost": "{1}{W}",
+  "cmc": 2,
+  "count": 1,
+  "owned": 2,
+  "text": "{T}: Add {W}.",
+  "text_en": "",
+  "new": 0,
+  "formats": [
+   "standard",
+   "pioneer",
+   "historic",
+   "timeless"
+  ]
+ },
+ {
+  "id": 103,
+  "name": "Swamp",
+  "english": "Swamp",
+  "set": "AAA",
+  "number": "3",
+  "rarity": "basic",
+  "colors": [],
+  "types": [
+   "land"
+  ],
+  "cost": "",
+  "cmc": 0,
+  "count": 9,
+  "owned": 9,
+  "text": "",
+  "text_en": "",
+  "new": 0,
+  "formats": [
+   "standard",
+   "pioneer",
+   "historic",
+   "timeless"
+  ]
+ },
+ {
+  "id": 104,
+  "name": "A-Test Angel // Back",
+  "english": "A-Test Angel // Back",
+  "set": "AAA",
+  "number": "4",
+  "rarity": "mythic",
+  "colors": [
+   "B",
+   "W"
+  ],
+  "types": [
+   "creature"
+  ],
+  "cost": "{X}{B}{W}",
+  "cmc": 2,
+  "count": 4,
+  "owned": 4,
+  "text": "",
+  "text_en": "",
+  "new": 4,
+  "formats": [
+   "historic",
+   "timeless"
+  ]
+ },
+ {
+  "id": 105,
+  "name": "Rat Colony",
+  "english": "Rat Colony",
+  "set": "BBB",
+  "number": "8",
+  "rarity": "common",
+  "colors": [
+   "R"
+  ],
+  "types": [
+   "creature"
+  ],
+  "cost": "{1}{R}",
+  "cmc": 2,
+  "count": 6,
+  "owned": 6,
+  "text": "A deck can have any number of cards named Rat Colony.",
+  "text_en": "",
+  "new": 6,
+  "formats": [
+   "pioneer",
+   "historic"
+  ]
+ },
+ {
+  "id": 106,
+  "name": "Banned Beast",
+  "english": "Banned Beast",
+  "set": "BBB",
+  "number": "9",
+  "rarity": "rare",
+  "colors": [
+   "G"
+  ],
+  "types": [
+   "creature"
+  ],
+  "cost": "{2}{G}{G}",
+  "cmc": 4,
+  "count": 1,
+  "owned": 1,
+  "text": "",
+  "text_en": "",
+  "new": 1,
+  "formats": [
+   "historic",
+   "timeless"
+  ]
+ }
+]

@@ -1,0 +1,312 @@
+[
+ {
+  "name": "summary-it",
+  "path": "/api/summary",
+  "lang": "it",
+  "body": null
+ },
+ {
+  "name": "summary-en",
+  "path": "/api/summary",
+  "lang": "en",
+  "body": null
+ },
+ {
+  "name": "cards-it",
+  "path": "/api/cards",
+  "lang": "it",
+  "body": null
+ },
+ {
+  "name": "cards-en",
+  "path": "/api/cards",
+  "lang": "en",
+  "body": null
+ },
+ {
+  "name": "terms-it",
+  "path": "/api/terms",
+  "lang": "it",
+  "body": null
+ },
+ {
+  "name": "terms-en",
+  "path": "/api/terms",
+  "lang": "en",
+  "body": null
+ },
+ {
+  "name": "decks-it",
+  "path": "/api/decks",
+  "lang": "it",
+  "body": null
+ },
+ {
+  "name": "decks-en",
+  "path": "/api/decks",
+  "lang": "en",
+  "body": null
+ },
+ {
+  "name": "sets-it",
+  "path": "/api/sets",
+  "lang": "it",
+  "body": null
+ },
+ {
+  "name": "sets-en",
+  "path": "/api/sets",
+  "lang": "en",
+  "body": null
+ },
+ {
+  "name": "card-101-it",
+  "path": "/api/card/101",
+  "lang": "it",
+  "body": null
+ },
+ {
+  "name": "card-101-en",
+  "path": "/api/card/101",
+  "lang": "en",
+  "body": null
+ },
+ {
+  "name": "card-104-it",
+  "path": "/api/card/104",
+  "lang": "it",
+  "body": null
+ },
+ {
+  "name": "card-104-en",
+  "path": "/api/card/104",
+  "lang": "en",
+  "body": null
+ },
+ {
+  "name": "card-105-it",
+  "path": "/api/card/105",
+  "lang": "it",
+  "body": null
+ },
+ {
+  "name": "card-105-en",
+  "path": "/api/card/105",
+  "lang": "en",
+  "body": null
+ },
+ {
+  "name": "set-it",
+  "path": "/api/set/AAA",
+  "lang": "it",
+  "body": null
+ },
+ {
+  "name": "set-en",
+  "path": "/api/set/AAA",
+  "lang": "en",
+  "body": null
+ },
+ {
+  "name": "analyze-a-it",
+  "path": "/api/analyze",
+  "lang": "it",
+  "body": {
+   "text": "Deck\n4 Exquisite Blood (AAA) 1\n4 Compagno di Ajani\n2x Test Angel\n20 Swamp\nnot a card\n\nSideboard\n2 Lone Spell [BBB]\n"
+  }
+ },
+ {
+  "name": "analyze-a-en",
+  "path": "/api/analyze",
+  "lang": "en",
+  "body": {
+   "text": "Deck\n4 Exquisite Blood (AAA) 1\n4 Compagno di Ajani\n2x Test Angel\n20 Swamp\nnot a card\n\nSideboard\n2 Lone Spell [BBB]\n"
+  }
+ },
+ {
+  "name": "analyze-b-it",
+  "path": "/api/analyze",
+  "lang": "it",
+  "body": {
+   "text": "About\nName My list\n\nDeck\n2 Sangue Squisito\n30 Rat Colony\n5 Banned Beast\n2 Lone Spell *F*\n"
+  }
+ },
+ {
+  "name": "analyze-b-en",
+  "path": "/api/analyze",
+  "lang": "en",
+  "body": {
+   "text": "About\nName My list\n\nDeck\n2 Sangue Squisito\n30 Rat Colony\n5 Banned Beast\n2 Lone Spell *F*\n"
+  }
+ },
+ {
+  "name": "compare-it",
+  "path": "/api/compare",
+  "lang": "it",
+  "body": {
+   "a": "Deck\n4 Exquisite Blood (AAA) 1\n4 Compagno di Ajani\n2x Test Angel\n20 Swamp\nnot a card\n\nSideboard\n2 Lone Spell [BBB]\n",
+   "b": "About\nName My list\n\nDeck\n2 Sangue Squisito\n30 Rat Colony\n5 Banned Beast\n2 Lone Spell *F*\n"
+  }
+ },
+ {
+  "name": "compare-en",
+  "path": "/api/compare",
+  "lang": "en",
+  "body": {
+   "a": "Deck\n4 Exquisite Blood (AAA) 1\n4 Compagno di Ajani\n2x Test Angel\n20 Swamp\nnot a card\n\nSideboard\n2 Lone Spell [BBB]\n",
+   "b": "About\nName My list\n\nDeck\n2 Sangue Squisito\n30 Rat Colony\n5 Banned Beast\n2 Lone Spell *F*\n"
+  }
+ },
+ {
+  "name": "plan-some-it",
+  "path": "/api/plan",
+  "lang": "it",
+  "body": {
+   "lists": [
+    {
+     "name": "A",
+     "text": "Deck\n4 Exquisite Blood (AAA) 1\n4 Compagno di Ajani\n2x Test Angel\n20 Swamp\nnot a card\n\nSideboard\n2 Lone Spell [BBB]\n"
+    },
+    {
+     "name": "B",
+     "text": "About\nName My list\n\nDeck\n2 Sangue Squisito\n30 Rat Colony\n5 Banned Beast\n2 Lone Spell *F*\n"
+    }
+   ]
+  }
+ },
+ {
+  "name": "plan-some-en",
+  "path": "/api/plan",
+  "lang": "en",
+  "body": {
+   "lists": [
+    {
+     "name": "A",
+     "text": "Deck\n4 Exquisite Blood (AAA) 1\n4 Compagno di Ajani\n2x Test Angel\n20 Swamp\nnot a card\n\nSideboard\n2 Lone Spell [BBB]\n"
+    },
+    {
+     "name": "B",
+     "text": "About\nName My list\n\nDeck\n2 Sangue Squisito\n30 Rat Colony\n5 Banned Beast\n2 Lone Spell *F*\n"
+    }
+   ]
+  }
+ },
+ {
+  "name": "plan-all-it",
+  "path": "/api/plan",
+  "lang": "it",
+  "body": {
+   "lists": [
+    {
+     "name": "Small",
+     "text": "2 Exquisite Blood\n"
+    },
+    7
+   ]
+  }
+ },
+ {
+  "name": "plan-all-en",
+  "path": "/api/plan",
+  "lang": "en",
+  "body": {
+   "lists": [
+    {
+     "name": "Small",
+     "text": "2 Exquisite Blood\n"
+    },
+    7
+   ]
+  }
+ },
+ {
+  "name": "plan-none-it",
+  "path": "/api/plan",
+  "lang": "it",
+  "body": {
+   "lists": [
+    {
+     "name": "Huge",
+     "text": "4 =Odd, \"Name\"; //Test\n4 Banned Beast\n4 Test Angel\n"
+    }
+   ]
+  }
+ },
+ {
+  "name": "plan-none-en",
+  "path": "/api/plan",
+  "lang": "en",
+  "body": {
+   "lists": [
+    {
+     "name": "Huge",
+     "text": "4 =Odd, \"Name\"; //Test\n4 Banned Beast\n4 Test Angel\n"
+    }
+   ]
+  }
+ },
+ {
+  "name": "plan-empty-it",
+  "path": "/api/plan",
+  "lang": "it",
+  "body": {
+   "lists": []
+  }
+ },
+ {
+  "name": "plan-empty-en",
+  "path": "/api/plan",
+  "lang": "en",
+  "body": {
+   "lists": []
+  }
+ },
+ {
+  "name": "export-csv-it",
+  "path": "/export/csv",
+  "lang": "it",
+  "body": null
+ },
+ {
+  "name": "export-csv-en",
+  "path": "/export/csv",
+  "lang": "en",
+  "body": null
+ },
+ {
+  "name": "export-xlsx-it",
+  "path": "/export/xlsx",
+  "lang": "it",
+  "body": null
+ },
+ {
+  "name": "export-xlsx-en",
+  "path": "/export/xlsx",
+  "lang": "en",
+  "body": null
+ },
+ {
+  "name": "export-json-it",
+  "path": "/export/json",
+  "lang": "it",
+  "body": null
+ },
+ {
+  "name": "export-json-en",
+  "path": "/export/json",
+  "lang": "en",
+  "body": null
+ },
+ {
+  "name": "export-txt-it",
+  "path": "/export/txt",
+  "lang": "it",
+  "body": null
+ },
+ {
+  "name": "export-txt-en",
+  "path": "/export/txt",
+  "lang": "en",
+  "body": null
+ }
+]

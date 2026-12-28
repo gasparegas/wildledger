@@ -1,0 +1,63 @@
+{
+ "total": 32,
+ "unknown": [
+  "not a card"
+ ],
+ "illegal": {
+  "standard": [
+   "A-Test Angel // Back",
+   "Lone Spell"
+  ],
+  "pioneer": [
+   "A-Test Angel // Back"
+  ],
+  "historic": [
+   "Lone Spell (max 1)"
+  ],
+  "timeless": [
+   "Lone Spell"
+  ]
+ },
+ "missing": {
+  "cards": [
+   {
+    "key": "lone spell",
+    "id": 107,
+    "need": 2,
+    "have": 0,
+    "rarity": "mythic",
+    "name": "Lone Spell",
+    "english": "Lone Spell",
+    "set": "BBB",
+    "number": "10"
+   },
+   {
+    "key": "exquisite blood",
+    "id": 101,
+    "need": 2,
+    "have": 2,
+    "rarity": "rare",
+    "name": "Exquisite Blood",
+    "english": "Exquisite Blood",
+    "set": "AAA",
+    "number": "1"
+   },
+   {
+    "key": "ajani's pridemate",
+    "id": 102,
+    "need": 2,
+    "have": 2,
+    "rarity": "common",
+    "name": "Ajani's Pridemate",
+    "english": "Ajani's Pridemate",
+    "set": "AAA",
+    "number": "2"
+   }
+  ],
+  "wildcards": {
+   "rare": 2,
+   "common": 2,
+   "mythic": 2
+  }
+ }
+}

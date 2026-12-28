@@ -1,0 +1,27 @@
+{
+ "unique": 6,
+ "total": 24,
+ "log_found": true,
+ "new": 13,
+ "wildcards": {
+  "common": 2,
+  "uncommon": 1,
+  "rare": 3,
+  "mythic": 0
+ },
+ "gold": 1200,
+ "packs": {
+  "AAA": 3
+ },
+ "gems": 300,
+ "languages": [
+  "en",
+  "it",
+  "fr",
+  "de",
+  "es",
+  "pt",
+  "ja",
+  "ko"
+ ]
+}

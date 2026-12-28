@@ -1,0 +1,72 @@
+[
+ {
+  "id": 104,
+  "name": "Angelo di Prova",
+  "english": "A-Test Angel // Back",
+  "set": "AAA",
+  "number": "4",
+  "rarity": "mythic",
+  "colors": [
+   "B",
+   "W"
+  ],
+  "types": [
+   "creature"
+  ],
+  "cost": "{X}{B}{W}",
+  "cmc": 2,
+  "owned": 4
+ },
+ {
+  "id": 101,
+  "name": "Sangue Squisito",
+  "english": "Exquisite Blood",
+  "set": "AAA",
+  "number": "1",
+  "rarity": "rare",
+  "colors": [
+   "B"
+  ],
+  "types": [
+   "enchantment"
+  ],
+  "cost": "{4}{B}",
+  "cmc": 5,
+  "owned": 2
+ },
+ {
+  "id": 108,
+  "name": "Nome strano",
+  "english": "=Odd, \"Name\"; //Test",
+  "set": "AAA",
+  "number": "4a",
+  "rarity": "uncommon",
+  "colors": [
+   "B",
+   "W"
+  ],
+  "types": [
+   "sorcery"
+  ],
+  "cost": "{W/B}",
+  "cmc": 1,
+  "owned": 0
+ },
+ {
+  "id": 102,
+  "name": "Compagno di Ajani",
+  "english": "Ajani's Pridemate",
+  "set": "AAA",
+  "number": "2",
+  "rarity": "common",
+  "colors": [
+   "W"
+  ],
+  "types": [
+   "creature"
+  ],
+  "cost": "{1}{W}",
+  "cmc": 2,
+  "owned": 2
+ }
+]

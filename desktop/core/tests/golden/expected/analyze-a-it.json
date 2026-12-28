@@ -1,0 +1,63 @@
+{
+ "total": 32,
+ "unknown": [
+  "not a card"
+ ],
+ "illegal": {
+  "standard": [
+   "Angelo di Prova",
+   "Magia Solitaria"
+  ],
+  "pioneer": [
+   "Angelo di Prova"
+  ],
+  "historic": [
+   "Magia Solitaria (max 1)"
+  ],
+  "timeless": [
+   "Magia Solitaria"
+  ]
+ },
+ "missing": {
+  "cards": [
+   {
+    "key": "lone spell",
+    "id": 107,
+    "need": 2,
+    "have": 0,
+    "rarity": "mythic",
+    "name": "Magia Solitaria",
+    "english": "Lone Spell",
+    "set": "BBB",
+    "number": "10"
+   },
+   {
+    "key": "exquisite blood",
+    "id": 101,
+    "need": 2,
+    "have": 2,
+    "rarity": "rare",
+    "name": "Sangue Squisito",
+    "english": "Exquisite Blood",
+    "set": "AAA",
+    "number": "1"
+   },
+   {
+    "key": "ajani's pridemate",
+    "id": 102,
+    "need": 2,
+    "have": 2,
+    "rarity": "common",
+    "name": "Compagno di Ajani",
+    "english": "Ajani's Pridemate",
+    "set": "AAA",
+    "number": "2"
+   }
+  ],
+  "wildcards": {
+   "rare": 2,
+   "common": 2,
+   "mythic": 2
+  }
+ }
+}

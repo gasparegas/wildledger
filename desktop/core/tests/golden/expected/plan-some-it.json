@@ -1,0 +1,102 @@
+{
+ "closest": {
+  "name": "A",
+  "short": {
+   "mythic": 2
+  }
+ },
+ "combined": {
+  "cards": [
+   {
+    "key": "lone spell",
+    "id": 107,
+    "need": 2,
+    "have": 0,
+    "rarity": "mythic",
+    "name": "Magia Solitaria",
+    "english": "Lone Spell",
+    "set": "BBB",
+    "number": "10",
+    "decks": [
+     "A",
+     "B"
+    ]
+   },
+   {
+    "key": "banned beast",
+    "id": 106,
+    "need": 3,
+    "have": 1,
+    "rarity": "rare",
+    "name": "Bestia Bandita",
+    "english": "Banned Beast",
+    "set": "BBB",
+    "number": "9",
+    "decks": [
+     "B"
+    ]
+   },
+   {
+    "key": "exquisite blood",
+    "id": 101,
+    "need": 2,
+    "have": 2,
+    "rarity": "rare",
+    "name": "Sangue Squisito",
+    "english": "Exquisite Blood",
+    "set": "AAA",
+    "number": "1",
+    "decks": [
+     "A"
+    ]
+   },
+   {
+    "key": "ajani's pridemate",
+    "id": 102,
+    "need": 2,
+    "have": 2,
+    "rarity": "common",
+    "name": "Compagno di Ajani",
+    "english": "Ajani's Pridemate",
+    "set": "AAA",
+    "number": "2",
+    "decks": [
+     "A"
+    ]
+   },
+   {
+    "key": "rat colony",
+    "id": 105,
+    "need": 24,
+    "have": 6,
+    "rarity": "common",
+    "name": "Colonia di Ratti",
+    "english": "Rat Colony",
+    "set": "BBB",
+    "number": "8",
+    "decks": [
+     "B"
+    ]
+   }
+  ],
+  "wildcards": {
+   "rare": 5,
+   "common": 26,
+   "mythic": 2
+  }
+ },
+ "order": [],
+ "unreachable": [
+  "A",
+  "B"
+ ],
+ "left": {
+  "common": 2,
+  "uncommon": 1,
+  "rare": 3,
+  "mythic": 0
+ },
+ "unknown": [
+  "A: not a card"
+ ]
+}

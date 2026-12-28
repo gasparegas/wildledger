@@ -1,0 +1,351 @@
+[
+ {
+  "id": "b",
+  "name": "Rats",
+  "format": "Historic",
+  "played": "2026-12-20",
+  "size": 24,
+  "colors": [
+   "R",
+   "G"
+  ],
+  "missing": {
+   "cards": [
+    {
+     "key": "banned beast",
+     "id": 106,
+     "need": 3,
+     "have": 1,
+     "rarity": "rare",
+     "name": "Banned Beast",
+     "english": "Banned Beast",
+     "set": "BBB",
+     "number": "9"
+    },
+    {
+     "key": "rat colony",
+     "id": 105,
+     "need": 6,
+     "have": 6,
+     "rarity": "common",
+     "name": "Rat Colony",
+     "english": "Rat Colony",
+     "set": "BBB",
+     "number": "8"
+    }
+   ],
+   "wildcards": {
+    "common": 6,
+    "rare": 3
+   }
+  },
+  "illegal": {
+   "standard": [
+    "Banned Beast",
+    "Rat Colony"
+   ],
+   "pioneer": [
+    "Banned Beast"
+   ],
+   "historic": [],
+   "timeless": [
+    "Rat Colony"
+   ]
+  },
+  "list": "Deck\n12 Rat Colony (BBB) 8\n4 Banned Beast (BBB) 9\n8 Plains (AAA) 12\n",
+  "cards": [
+   {
+    "id": 105,
+    "name": "Rat Colony",
+    "english": "Rat Colony",
+    "set": "BBB",
+    "number": "8",
+    "rarity": "common",
+    "colors": [
+     "R"
+    ],
+    "types": [
+     "creature"
+    ],
+    "cost": "{1}{R}",
+    "cmc": 2,
+    "count": 12,
+    "land_face": false,
+    "produces": "",
+    "owned": 6
+   },
+   {
+    "id": 106,
+    "name": "Banned Beast",
+    "english": "Banned Beast",
+    "set": "BBB",
+    "number": "9",
+    "rarity": "rare",
+    "colors": [
+     "G"
+    ],
+    "types": [
+     "creature"
+    ],
+    "cost": "{2}{G}{G}",
+    "cmc": 4,
+    "count": 4,
+    "land_face": false,
+    "produces": "",
+    "owned": 1
+   },
+   {
+    "id": 110,
+    "name": "Plains",
+    "english": "Plains",
+    "set": "AAA",
+    "number": "12",
+    "rarity": "basic",
+    "colors": [],
+    "types": [
+     "land"
+    ],
+    "cost": "",
+    "cmc": 0,
+    "count": 8,
+    "land_face": false,
+    "produces": "W",
+    "owned": 0
+   }
+  ]
+ },
+ {
+  "id": "a",
+  "name": "Loop",
+  "format": "Historic",
+  "played": "2026-12-01",
+  "size": 28,
+  "colors": [
+   "W",
+   "B"
+  ],
+  "missing": {
+   "cards": [
+    {
+     "key": "lone spell",
+     "id": 107,
+     "need": 2,
+     "have": 0,
+     "rarity": "mythic",
+     "name": "Lone Spell",
+     "english": "Lone Spell",
+     "set": "BBB",
+     "number": "10"
+    },
+    {
+     "key": "exquisite blood",
+     "id": 101,
+     "need": 2,
+     "have": 2,
+     "rarity": "rare",
+     "name": "Exquisite Blood",
+     "english": "Exquisite Blood",
+     "set": "AAA",
+     "number": "1"
+    },
+    {
+     "key": "ajani's pridemate",
+     "id": 102,
+     "need": 2,
+     "have": 2,
+     "rarity": "common",
+     "name": "Ajani's Pridemate",
+     "english": "Ajani's Pridemate",
+     "set": "AAA",
+     "number": "2"
+    }
+   ],
+   "wildcards": {
+    "rare": 2,
+    "common": 2,
+    "mythic": 2
+   }
+  },
+  "illegal": {
+   "standard": [
+    "Lone Spell"
+   ],
+   "pioneer": [],
+   "historic": [
+    "Lone Spell (max 1)"
+   ],
+   "timeless": [
+    "Lone Spell"
+   ]
+  },
+  "list": "Deck\n4 Exquisite Blood (AAA) 1\n4 Ajani's Pridemate (AAA) 2\n20 Swamp (AAA) 3\n\nSideboard\n2 Lone Spell (BBB) 10\n",
+  "cards": [
+   {
+    "id": 102,
+    "name": "Ajani's Pridemate",
+    "english": "Ajani's Pridemate",
+    "set": "AAA",
+    "number": "2",
+    "rarity": "common",
+    "colors": [
+     "W"
+    ],
+    "types": [
+     "creature"
+    ],
+    "cost": "{1}{W}",
+    "cmc": 2,
+    "count": 4,
+    "land_face": false,
+    "produces": "",
+    "owned": 2
+   },
+   {
+    "id": 101,
+    "name": "Exquisite Blood",
+    "english": "Exquisite Blood",
+    "set": "AAA",
+    "number": "1",
+    "rarity": "rare",
+    "colors": [
+     "B"
+    ],
+    "types": [
+     "enchantment"
+    ],
+    "cost": "{4}{B}",
+    "cmc": 5,
+    "count": 4,
+    "land_face": false,
+    "produces": "",
+    "owned": 2
+   },
+   {
+    "id": 103,
+    "name": "Swamp",
+    "english": "Swamp",
+    "set": "AAA",
+    "number": "3",
+    "rarity": "basic",
+    "colors": [],
+    "types": [
+     "land"
+    ],
+    "cost": "",
+    "cmc": 0,
+    "count": 20,
+    "land_face": false,
+    "produces": "B",
+    "owned": 9
+   }
+  ]
+ },
+ {
+  "id": "c",
+  "name": "Angels",
+  "format": "Historic",
+  "played": "",
+  "size": 9,
+  "colors": [
+   "W",
+   "B"
+  ],
+  "missing": {
+   "cards": [
+    {
+     "key": "=odd, \"name\";",
+     "id": 108,
+     "need": 2,
+     "have": 0,
+     "rarity": "uncommon",
+     "name": "=Odd, \"Name\"; //Test",
+     "english": "=Odd, \"Name\"; //Test",
+     "set": "AAA",
+     "number": "4a"
+    }
+   ],
+   "wildcards": {
+    "uncommon": 2
+   }
+  },
+  "illegal": {
+   "standard": [
+    "A-Test Angel // Back"
+   ],
+   "pioneer": [
+    "A-Test Angel // Back"
+   ],
+   "historic": [
+    "A-Test Angel // Back (max 4)"
+   ],
+   "timeless": [
+    "A-Test Angel // Back (max 4)"
+   ]
+  },
+  "list": "Commander\n1 A-Test Angel (AAA) 4\n\nDeck\n4 A-Test Angel (AAA) 4\n2 =Odd, \"Name\"; (AAA) 4a\n2 Exquisite Blood (AAA) 1\n",
+  "cards": [
+   {
+    "id": 108,
+    "name": "=Odd, \"Name\"; //Test",
+    "english": "=Odd, \"Name\"; //Test",
+    "set": "AAA",
+    "number": "4a",
+    "rarity": "uncommon",
+    "colors": [
+     "B",
+     "W"
+    ],
+    "types": [
+     "sorcery"
+    ],
+    "cost": "{W/B}",
+    "cmc": 1,
+    "count": 2,
+    "land_face": false,
+    "produces": "",
+    "owned": 0
+   },
+   {
+    "id": 104,
+    "name": "A-Test Angel // Back",
+    "english": "A-Test Angel // Back",
+    "set": "AAA",
+    "number": "4",
+    "rarity": "mythic",
+    "colors": [
+     "B",
+     "W"
+    ],
+    "types": [
+     "creature"
+    ],
+    "cost": "{X}{B}{W}",
+    "cmc": 2,
+    "count": 4,
+    "land_face": false,
+    "produces": "",
+    "owned": 4
+   },
+   {
+    "id": 101,
+    "name": "Exquisite Blood",
+    "english": "Exquisite Blood",
+    "set": "AAA",
+    "number": "1",
+    "rarity": "rare",
+    "colors": [
+     "B"
+    ],
+    "types": [
+     "enchantment"
+    ],
+    "cost": "{4}{B}",
+    "cmc": 5,
+    "count": 2,
+    "land_face": false,
+    "produces": "",
+    "owned": 2
+   }
+  ]
+ }
+]

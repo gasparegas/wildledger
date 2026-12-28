@@ -1,0 +1,52 @@
+{
+ "id": 104,
+ "name": "Angelo di Prova",
+ "english": "A-Test Angel // Back",
+ "set": "AAA",
+ "number": "4",
+ "rarity": "mythic",
+ "colors": [
+  "B",
+  "W"
+ ],
+ "types": [
+  "creature"
+ ],
+ "cost": "{X}{B}{W}",
+ "cmc": 2,
+ "faces": [
+  {
+   "name": "Angelo di Prova",
+   "type_line": "",
+   "rules": [],
+   "power": "",
+   "toughness": "",
+   "cost": "{X}{B}{W}"
+  },
+  {
+   "name": "Colonia di Ratti",
+   "type_line": "Creatura — Ratto",
+   "rules": [
+    "Un mazzo può avere un numero qualsiasi di Colonie di Ratti."
+   ],
+   "power": "2",
+   "toughness": "1",
+   "cost": "{1}{R}"
+  }
+ ],
+ "formats": [
+  "historic",
+  "timeless"
+ ],
+ "owned": 4,
+ "cheapest": "mythic",
+ "printings": [
+  {
+   "id": 104,
+   "set": "AAA",
+   "number": "4",
+   "rarity": "mythic",
+   "count": 4
+  }
+ ]
+}
