@@ -6,7 +6,7 @@ const LANGS = { en: "English", it: "Italiano", fr: "Français", de: "Deutsch", e
 const PAGE_SIZE = 40;
 // Arena set codes that Scryfall spells differently.
 const SCRYFALL_SETS = { DAR: "dom", CONF: "con" };
-const PAGES = ["collection", "decks", "sets", "export", "guide"];
+const PAGES = ["collection", "decks", "plan", "sets", "export", "guide"];
 
 const browserLang = navigator.language.slice(0, 2);
 let lang = localStorage.getItem("lang") || (LANGS[browserLang] ? browserLang : "en");
@@ -394,6 +394,111 @@ async function decksPage() {
           el("h3", {}, t("savedLists")), el("p", { class: "muted" }, t("savedHint")), saved.box];
 }
 
+/* ---- plan several decks ---- */
+const readPlan = () => { try { return new Set(JSON.parse(localStorage.getItem("plan")) || []); } catch { return new Set(); } };
+
+function planResult(plan) {
+  const need = plan.combined.wildcards;
+  const unread = plan.unknown.length ? el("p", { role: "alert" }, `${t("unknown")} ${plan.unknown.join("; ")}`) : "";
+  const rarities = RARITY.slice(1).filter(r => need[r]);
+  if (!rarities.length) return [unread, unread ? "" : el("p", {}, t("complete"))];
+  return [unread,
+    table(el("thead", {}, el("tr", {}, heading(t("rarity")), heading(t("needed"), true),
+        heading(t("youHave"), true), heading(t("need"), true))),
+      el("tbody", {}, rarities.map(r => el("tr", {},
+        el("th", { scope: "row" }, el("span", { class: `gem ${r}` }, t(r))),
+        el("td", { class: "num" }, String(need[r])), el("td", { class: "num" }, String(summary.wildcards[r])),
+        el("td", { class: "num" }, String(Math.max(0, need[r] - summary.wildcards[r]))))))),
+    el("h3", {}, t("planOrder")),
+    plan.order.length
+      ? el("ol", {}, plan.order.map(step => el("li", {}, el("strong", {}, step.name), " ",
+          Object.keys(step.wildcards).length ? costs(step.wildcards) : el("span", { class: "muted" }, t("complete")))))
+      : el("p", {}, t("planNone")),
+    plan.unreachable.length ? el("p", { class: "muted" }, `${t("planBlocked")}: ${plan.unreachable.join(", ")}`) : "",
+    el("h3", {}, t("missing")),
+    table(el("thead", {}, el("tr", {}, heading(t("card")), heading(t("rarity")), heading(t("need"), true),
+        heading(t("usedBy")))),
+      el("tbody", {}, plan.combined.cards.map(c => el("tr", {},
+        el("th", { scope: "row" }, c.id ? el("button", { class: "link", onclick: () => openCard(c.id) }, c.name) : c.name),
+        el("td", {}, el("span", { class: `gem ${c.rarity}` }, t(c.rarity))),
+        el("td", { class: "num" }, String(c.need)), el("td", {}, c.decks.join(", "))))))];
+}
+
+async function planPage() {
+  const decks = await load("decks");
+  const choices = [
+    ...savedLists().map(l => ({ key: `list:${l.name}`, name: l.name, text: l.text })),
+    ...decks.filter(d => d.missing.cards.length).map(d => ({ key: `deck:${d.id}`, name: d.name, text: d.list }))];
+  if (!choices.length) return [el("p", {}, t(decks.length ? "planEmpty" : "noSaved")), el("p", {}, el("a", { href: "#decks" }, t("paste")))];
+  const chosen = readPlan(), result = el("div", { "aria-live": "polite" });
+  let turn = 0;
+  async function draw() {
+    const lists = choices.filter(c => chosen.has(c.key)).map(({ name, text }) => ({ name, text }));
+    const mine = ++turn;
+    if (!lists.length) return result.replaceChildren(el("p", { class: "muted" }, t("planPick")));
+    try {
+      const plan = await api("/api/plan", { method: "POST", headers: { "Content-Type": "application/json" },
+                                            body: JSON.stringify({ lists }) });
+      if (mine === turn) result.replaceChildren(...planResult(plan).filter(Boolean));
+    } catch { if (mine === turn) result.replaceChildren(el("p", { role: "alert" }, t("failed"))); }
+  }
+  const boxes = choices.map(choice => {
+    const box = el("input", { type: "checkbox", onchange: e => {
+      e.target.checked ? chosen.add(choice.key) : chosen.delete(choice.key);
+      localStorage.setItem("plan", JSON.stringify([...chosen]));
+      draw();
+    } });
+    box.checked = chosen.has(choice.key);
+    return el("label", {}, box, " ", choice.name);
+  });
+  draw();
+  return [el("p", { class: "muted" }, t("planHint")),
+          el("fieldset", { class: "choices" }, el("legend", {}, t("planPick")), boxes), result];
+}
+
+/* ---- picture of the collection ---- */
+async function sharePicture() {
+  const [cards, sets] = await Promise.all([load("cards"), load("sets")]);
+  const canvas = el("canvas", { width: "1200", height: "630", class: "share", role: "img" });
+  const pen = canvas.getContext("2d");
+  const style = getComputedStyle(document.documentElement);
+  const color = name => style.getPropertyValue(`--${name}`).trim();
+  const text = (value, x, y, size, fill = color("ink"), align = "left") => {
+    pen.fillStyle = fill; pen.textAlign = align;
+    pen.font = `600 ${size}px ${size > 30 ? color("title") : "system-ui, sans-serif"}`;
+    pen.fillText(value, x, y);
+  };
+  const number = n => n.toLocaleString(lang);
+  const playsets = new Set(cards.filter(c => c.owned >= 4 && c.rarity !== "basic").map(c => c.english)).size;
+  pen.fillStyle = color("felt"); pen.fillRect(0, 0, 1200, 630);
+  text("Wildledger", 60, 90, 54);
+  const figures = [[summary.total, t("imgCopies")], [summary.unique, t("imgCards")], [playsets, t("imgPlaysets")]];
+  figures.forEach(([value, label], i) => {
+    text(number(value), 60, 205 + i * 130, 68);
+    text(label, 62, 240 + i * 130, 24, color("muted"));
+  });
+  // A set of a handful of cards is easy to "complete": keep the real ones.
+  const best = sets.filter(s => s.have && s.total >= 200).slice(0, 6);
+  text(t("imgSets"), 520, 150, 24, color("muted"));
+  best.forEach((s, i) => {
+    const y = 200 + i * 62, share = s.have / s.total;
+    const name = setName(s.set);
+    text(name.length > 40 ? `${name.slice(0, 39)}…` : name, 520, y, 24);
+    text(`${Math.round(100 * share)}%`, 1140, y, 24, color("ink"), "right");
+    pen.fillStyle = color("sleeve"); pen.fillRect(520, y + 12, 620, 10);
+    pen.fillStyle = color("rare"); pen.fillRect(520, y + 12, 620 * share, 10);
+  });
+  text(t("imgFooter"), 60, 600, 18, color("muted"));
+  canvas.setAttribute("aria-label", [...figures.map(([v, l]) => `${number(v)} ${l}`),
+    ...best.map(s => `${setName(s.set)} ${Math.round(100 * s.have / s.total)}%`)].join(", "));
+  const save = el("button", { onclick: () => canvas.toBlob(blob => {
+    const link = el("a", { href: URL.createObjectURL(blob), download: "wildledger.png" });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }) }, t("saveImage"));
+  return [el("h3", {}, t("shareTitle")), el("p", { class: "muted" }, t("shareHint")), canvas, el("p", {}, save)];
+}
+
 /* ---- sets, export, guide ---- */
 // The page's security policy forbids style attributes, so the width is set from code.
 function meter(share) {
@@ -434,7 +539,8 @@ async function setsPage() {
 async function exportPage() {
   const link = (kind, label) => el("a", { class: "button", href: `/export/${kind}?lang=${lang}`, download: true }, label);
   return [status(), el("h3", {}, t("exportTitle")),
-    el("div", { class: "bar" }, link("xlsx", t("excel")), link("csv", "CSV"), link("json", "JSON"), link("txt", t("arenaText")))];
+    el("div", { class: "bar" }, link("xlsx", t("excel")), link("csv", "CSV"), link("json", "JSON"), link("txt", t("arenaText"))),
+    ...(summary.updated ? await sharePicture() : [])];
 }
 
 async function guidePage() {
@@ -443,7 +549,7 @@ async function guidePage() {
 }
 
 /* ---- shell ---- */
-const VIEWS = { collection: collectionPage, decks: decksPage, sets: setsPage, export: exportPage, guide: guidePage };
+const VIEWS = { collection: collectionPage, decks: decksPage, plan: planPage, sets: setsPage, export: exportPage, guide: guidePage };
 let drawing = 0;
 const current = () => PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "collection";
 

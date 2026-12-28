@@ -26,6 +26,9 @@ No account, no upload, no third-party Python packages.
 - **Formats**: which cards and lists are legal in Standard, Pioneer, Historic
   and Timeless, using the set and ban data Arena itself received.
 - **Saved lists**: ranked by the wildcards you still need.
+- **Plan**: pick several decks and see the wildcards they need together and
+  which ones you can finish right now.
+- **Share**: a picture of your collection totals, made on your computer.
 - **Sets**: how much of each set you own, and which unopened packs still hold
   the most cards you are missing.
 - **Since last time**: the cards you gained between two readings.

@@ -176,7 +176,7 @@ class App:
                 cards.append({**self._describe(i, lang), "count": q, "land_face": land_face,
                               "produces": "".join(c for c in "WUBRG" if c in makes),
                               "owned": library.owned[name_key(card.name)]})
-            result.append({"name": deck["name"], "format": deck["format"], "played": deck["played"],
+            result.append({"id": deck["id"], "name": deck["name"], "format": deck["format"], "played": deck["played"],
                            "size": sum(main.values()), "colors": colors, "missing": missing, "illegal": illegal,
                            "list": self._as_text(deck["zones"]),
                            "cards": sorted(cards, key=lambda c: ("land" in c["types"], c["cmc"], c["name"]))})
@@ -193,8 +193,7 @@ class App:
                 blocks.append("\n".join([header, *lines]))
         return "\n\n".join(blocks) + "\n"
 
-    def analyze(self, text: str, lang: str) -> dict:
-        library, _ = self._library()
+    def _parse(self, library: Library, text: str, lang: str) -> tuple:
         # A list may be written in another language than the interface.
         tables = [self.localized(lang)]
         wanted, unknown = library.parse_decklist(text, *tables)
@@ -204,6 +203,30 @@ class App:
             if other not in ("en", lang):
                 tables.append(self.localized(other))
                 wanted, unknown = library.parse_decklist(text, *tables)
+        return wanted, unknown
+
+    def plan(self, lists: list, lang: str) -> dict:
+        """lists: [{name, text}] decks to build together."""
+        library, _ = self._library()
+        targets, unknown = [], []
+        for item in lists[:60]:
+            if isinstance(item, dict):
+                name = str(item.get("name", ""))[:80]
+                wanted, lost = self._parse(library, str(item.get("text", "")), lang)
+                targets.append((name, wanted))
+                unknown += [f"{name}: {line}" for line in lost]
+        wildcards = arena_log.read_account(self.logs)["wildcards"]
+        result = library.plan(targets, wildcards)
+        result["combined"] = self._with_names(result["combined"], lang)
+        for row in result["combined"]["cards"]:
+            row["decks"] = result["users"].get(row["key"], [])
+        del result["users"]
+        result["unknown"] = unknown[:20]
+        return result
+
+    def analyze(self, text: str, lang: str) -> dict:
+        library, _ = self._library()
+        wanted, unknown = self._parse(library, text, lang)
         return {"total": sum(wanted.values()), "unknown": unknown,
                 "illegal": self._deck_legality(wanted, library, lang),
                 "missing": self._with_names(library.missing(wanted), lang)}

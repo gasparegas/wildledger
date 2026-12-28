@@ -80,11 +80,16 @@ def make_server(app, port: int) -> ThreadingHTTPServer:
         def do_POST(self):
             def work(path, lang):
                 length = int(self.headers.get("Content-Length") or 0)
-                if (path != "/api/analyze" or not 0 <= length <= MAX_BODY
+                if (path not in ("/api/analyze", "/api/plan") or not 0 <= length <= MAX_BODY
                         or self.headers.get("Content-Type") != "application/json"):
                     return self._json({"error": "bad request"}, 400)
-                text = json.loads(self.rfile.read(length)).get("text", "")
-                self._json(app.analyze(str(text), lang))
+                body = json.loads(self.rfile.read(length))
+                if path == "/api/plan":
+                    lists = body.get("lists")
+                    if not isinstance(lists, list):
+                        return self._json({"error": "bad request"}, 400)
+                    return self._json(app.plan(lists, lang))
+                self._json(app.analyze(str(body.get("text", "")), lang))
 
             self._handle(work)
 

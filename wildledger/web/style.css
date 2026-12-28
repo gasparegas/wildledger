@@ -106,3 +106,7 @@ footer { padding: 16px 24px 28px; font-size: 13px; color: var(--muted); max-widt
 .formats { list-style: none; padding: 0; margin: 10px 0; }
 .formats li { margin: 2px 0; }
 h3 .cost { display: inline-flex; margin-left: 14px; vertical-align: middle; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px 22px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; max-height: 240px; overflow-y: auto; }
+.choices label { cursor: pointer; }
+.share { width: 100%; max-width: 720px; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+li .cost { display: inline-flex; margin-left: 10px; vertical-align: middle; }

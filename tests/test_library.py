@@ -33,6 +33,30 @@ class TextTest(unittest.TestCase):
         self.assertEqual((terms["colors"]["B"], terms["types"]["enchantment"]), ("Nero", "Incantesimo"))
 
 
+class PlanTest(unittest.TestCase):
+    def test_shared_cards_are_crafted_once_and_cheapest_deck_goes_first(self):
+        cards = {i: Card(i, name, "AAA", str(i), rarity) for i, name, rarity in
+                 [(1, "Shared", "rare"), (2, "Cheap", "common"), (3, "Dear", "mythic")]}
+        library = Library(cards, {})
+        plan = library.plan([("big", {"shared": 2, "dear": 1}), ("small", {"shared": 2, "cheap": 4}),
+                             ("never", {"dear": 4})], {"common": 4, "rare": 2, "mythic": 1})
+        self.assertEqual(plan["combined"]["wildcards"], {"mythic": 4, "rare": 2, "common": 4})
+        self.assertEqual(plan["users"]["shared"], ["big", "small"])
+        self.assertEqual(plan["order"], [{"name": "small", "wildcards": {"rare": 2, "common": 4}},
+                                         {"name": "big", "wildcards": {"mythic": 1}}])
+        self.assertEqual(plan["unreachable"], ["never"])
+        self.assertEqual(plan["left"], {"common": 0, "rare": 0, "mythic": 0})
+
+
+class BestSetTest(unittest.TestCase):
+    def test_two_decks_sharing_cards_beat_one_cheaper_deck(self):
+        cards = {i: Card(i, name, "AAA", str(i), "rare") for i, name in [(1, "Solo"), (2, "Shared")]}
+        plan = Library(cards, {}).plan(
+            [("a", {"solo": 2}), ("b", {"shared": 3}), ("c", {"shared": 3})], {"rare": 3})
+        self.assertEqual([step["name"] for step in plan["order"]], ["b", "c"])
+        self.assertEqual(plan["unreachable"], ["a"])
+
+
 class ShadowCopyTest(unittest.TestCase):
     def test_old_rebalanced_records_are_not_counted_twice(self):
         cards = {1: Card(1, "Cloister Gargoyle", "AFR", "7", "uncommon"),

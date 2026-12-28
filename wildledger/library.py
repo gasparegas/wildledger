@@ -3,6 +3,7 @@ import json
 import re
 import time
 from collections import Counter
+from itertools import combinations
 from pathlib import Path
 
 from .cards import RARITY_ORDER, name_key
@@ -100,6 +101,78 @@ class Library:
                           "need": short, "have": self.owned[key], "rarity": rarity})
         cards.sort(key=lambda c: (-RARITY_ORDER.get(c["rarity"], 9), c["key"]))
         return {"cards": cards, "wildcards": dict(wildcards)}
+
+    def _most_buildable(self, targets: list, wildcards: dict) -> set:
+        """The largest set of decks the wildcards can pay for together.
+
+        Every combination is tried for a handful of decks; beyond that the
+        decks are added one at a time, cheapest first.
+        """
+        def price(indexes):
+            combined = Counter()
+            for i in indexes:
+                combined |= Counter(targets[i][1])
+            cost = self.missing(dict(combined))["wildcards"]
+            if any(n > wildcards.get(rarity, 0) for rarity, n in cost.items()):
+                return None
+            return tuple(cost.get(r, 0) for r in ("mythic", "rare", "uncommon", "common"))
+
+        everyone = range(len(targets))
+        if len(targets) <= 12:
+            for size in range(len(targets), 0, -1):
+                options = [(cost, group) for group in combinations(everyone, size)
+                           if (cost := price(group)) is not None]
+                if options:
+                    return set(min(options)[1])
+            return set()
+        chosen = []
+        while True:
+            options = [(cost, i) for i in everyone if i not in chosen
+                       if (cost := price([*chosen, i])) is not None]
+            if not options:
+                return set(chosen)
+            chosen.append(min(options)[1])
+
+    def plan(self, targets: list, wildcards: dict) -> dict:
+        """targets: [(name, wanted)]. A crafted card serves every deck that uses it.
+
+        "order" completes one deck at a time, always the cheapest one the
+        remaining wildcards can pay for; "unreachable" are the others.
+        """
+        combined, users = Counter(), {}
+        for name, wanted in targets:
+            for key, qty in wanted.items():
+                combined[key] = max(combined[key], qty)
+            for card in self.missing(wanted)["cards"]:
+                users.setdefault(card["key"], []).append(name)
+
+        chosen = self._most_buildable(targets, wildcards)
+        have, left = Counter(self.owned), Counter(wildcards)
+        order, waiting = [], [targets[i] for i in chosen]
+        while waiting:
+            options = []
+            for index, (name, wanted) in enumerate(waiting):
+                cost, crafted = Counter(), {}
+                for card in self.missing(wanted)["cards"]:
+                    extra = wanted[card["key"]] - have[card["key"]]
+                    if extra > 0:
+                        cost[card["rarity"]] += extra
+                        crafted[card["key"]] = wanted[card["key"]]
+                if all(n <= left[rarity] for rarity, n in cost.items()):
+                    # Spare the rarest wildcards first.
+                    price = tuple(cost[r] for r in ("unknown", "mythic", "rare", "uncommon", "common"))
+                    options.append((price, index, cost, crafted))
+            if not options:
+                break
+            _, index, cost, crafted = min(options)
+            order.append({"name": waiting.pop(index)[0], "wildcards": dict(+cost)})
+            left -= cost
+            for key, qty in crafted.items():
+                have[key] = qty
+        total = self.missing(dict(combined))
+        return {"combined": total, "users": users, "order": order,
+                "unreachable": [name for i, (name, _) in enumerate(targets) if i not in chosen],
+                "left": {rarity: left[rarity] for rarity in wildcards}}
 
     def wanted_from_zones(self, zones: dict) -> dict:
         wanted = Counter()

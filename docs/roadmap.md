@@ -22,10 +22,11 @@ search syntax (`t: o: r: c: s: mv q`).
 Format legality from Arena's own data, saved lists ranked by cost, unopened
 pack advice, new cards since the last reading.
 
-## Sprint 5: ideas
-- Wildcard plan across several decks ("these two rares finish three lists").
-- A demo collection to try the app without scanning.
-- A shareable image of your collection progress, made locally.
+## Sprint 5: plan and share (done)
+Wildcard plan across several decks, a demo collection, a locally made picture
+of your collection.
+
+## Later ideas
 - Copy limits for Timeless restricted cards.
 
 ## Not planned
