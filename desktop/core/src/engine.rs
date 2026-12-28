@@ -3,13 +3,13 @@
 use crate::account::{read_account, Account, LOG_NAMES};
 use crate::cards::{name_key, Card, CardDatabase, LANGS};
 use crate::formats::{copy_limits, legal_names, read_formats};
-use crate::library::{load_collection, new_copies, previous_path, real_copies, Counts, Library, Missing, Short, Wanted};
-use crate::{export, Error};
+use crate::library::{load_collection, new_copies, previous_path, real_copies, save_collection, Counts, Library, Missing, Short, Wanted};
+use crate::{export, refs, Error};
 use indexmap::IndexMap;
 use serde_json::{json, Map, Value};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
-use std::rc::Rc;
+use std::sync::Arc;
 use std::time::{Instant, SystemTime};
 
 const BASIC_TYPES: [(&str, char); 5] =
@@ -49,7 +49,7 @@ fn wubrg(colors: &HashSet<char>) -> String {
 }
 
 /// Loaded once per language; shared so that other data can be read meanwhile.
-type Texts = Rc<HashMap<u32, String>>;
+type Texts = Arc<HashMap<u32, String>>;
 
 #[derive(Default)]
 struct Legality {
@@ -65,10 +65,10 @@ pub struct Engine {
     data: PathBuf,
     local: HashMap<String, Texts>,
     rules: HashMap<String, Texts>,
-    account: Option<(Vec<Option<(SystemTime, u64)>>, Rc<Account>)>,
-    legality: Rc<Legality>,
-    unlimited: Option<Rc<HashSet<String>>>,
-    type_lines: Option<Rc<HashMap<i64, String>>>,
+    account: Option<(Vec<Option<(SystemTime, u64)>>, Arc<Account>)>,
+    legality: Arc<Legality>,
+    unlimited: Option<Arc<HashSet<String>>>,
+    type_lines: Option<Arc<HashMap<i64, String>>>,
 }
 
 impl Engine {
@@ -76,7 +76,7 @@ impl Engine {
         Engine {
             db, logs, data,
             local: HashMap::new(), rules: HashMap::new(), account: None,
-            legality: Rc::default(), unlimited: None, type_lines: None,
+            legality: Arc::default(), unlimited: None, type_lines: None,
         }
     }
 
@@ -84,7 +84,7 @@ impl Engine {
         if let Some(found) = self.local.get(lang) {
             return Ok(found.clone());
         }
-        let names = Rc::new(self.db.localized(lang)?);
+        let names = Arc::new(self.db.localized(lang)?);
         self.local.insert(lang.to_string(), names.clone());
         Ok(names)
     }
@@ -93,13 +93,13 @@ impl Engine {
         if let Some(found) = self.rules.get(lang) {
             return Ok(found.clone());
         }
-        let rules = Rc::new(self.db.all_rules(lang)?);
+        let rules = Arc::new(self.db.all_rules(lang)?);
         self.rules.insert(lang.to_string(), rules.clone());
         Ok(rules)
     }
 
     /// What the log says, parsed again only when the log changes.
-    fn account(&mut self) -> Rc<Account> {
+    fn account(&mut self) -> Arc<Account> {
         let stamp: Vec<_> = LOG_NAMES.iter()
             .map(|n| std::fs::metadata(self.logs.join(n)).ok().and_then(|m| Some((m.modified().ok()?, m.len()))))
             .collect();
@@ -108,14 +108,14 @@ impl Engine {
                 return account.clone();
             }
         }
-        let account = Rc::new(read_account(&self.logs));
+        let account = Arc::new(read_account(&self.logs));
         self.account = Some((stamp, account.clone()));
         account
     }
 
     /// Arena writes to its log all the time, so look for new format rules at
     /// most once a minute and rebuild only if they differ.
-    fn legality(&mut self) -> Rc<Legality> {
+    fn legality(&mut self) -> Arc<Legality> {
         if self.legality.checked.is_some_and(|at| at.elapsed().as_secs() < 60) {
             return self.legality.clone();
         }
@@ -126,12 +126,12 @@ impl Engine {
         } else {
             (self.legality.legal.clone(), self.legality.limits.clone())
         };
-        self.legality = Rc::new(Legality { rules, legal, limits, checked: Some(Instant::now()) });
+        self.legality = Arc::new(Legality { rules, legal, limits, checked: Some(Instant::now()) });
         self.legality.clone()
     }
 
     /// Cards whose own rules allow more than four copies.
-    fn unlimited(&mut self) -> Result<Rc<HashSet<String>>, Error> {
+    fn unlimited(&mut self) -> Result<Arc<HashSet<String>>, Error> {
         if let Some(found) = &self.unlimited {
             return Ok(found.clone());
         }
@@ -140,17 +140,17 @@ impl Engine {
             .filter(|c| english.get(&c.id).is_some_and(|t| t.to_lowercase().contains("a deck can have")))
             .map(|c| name_key(&c.name))
             .collect();
-        let found = Rc::new(found);
+        let found = Arc::new(found);
         self.unlimited = Some(found.clone());
         Ok(found)
     }
 
-    fn type_lines(&mut self) -> Result<Rc<HashMap<i64, String>>, Error> {
+    fn type_lines(&mut self) -> Result<Arc<HashMap<i64, String>>, Error> {
         if let Some(found) = &self.type_lines {
             return Ok(found.clone());
         }
         let ids = self.db.cards.values().flat_map(|c| c.type_texts);
-        let found = Rc::new(self.db.texts(ids, "en")?);
+        let found = Arc::new(self.db.texts(ids, "en")?);
         self.type_lines = Some(found.clone());
         Ok(found)
     }
@@ -542,6 +542,34 @@ impl Engine {
             row.insert("owned".into(), library.have(&name_key(&c.name)).into());
             Value::from(row)
         }).collect::<Vec<_>>().into())
+    }
+
+    /// What the scan program needs to recognise the collection, or None when
+    /// your decks do not have enough four-ofs.
+    pub fn scan_input(&mut self) -> Option<Value> {
+        let account = self.account();
+        let references = refs::reference_cards(&account.decks, &self.db.cards);
+        let search = refs::search_ids(&references, &self.db.cards);
+        if search.len() < 3 {
+            return None;
+        }
+        let known: Vec<u32> = self.db.cards.keys().copied().collect();
+        let references: Map<String, Value> =
+            references.iter().map(|(id, (most, used))| (id.to_string(), json!([most, used]))).collect();
+        Some(json!({"known": known, "search": search, "refs": references}))
+    }
+
+    /// Keep what a scan found. Returns {cards, copies, new}.
+    pub fn save_scan(&mut self, found: &Counts) -> Result<Value, Error> {
+        let (before, _) = self.counts();
+        let before = real_copies(&self.db.cards, &before);
+        let counts = real_copies(&self.db.cards, found);
+        save_collection(&self.collection_file(), &counts)?;
+        let new: i64 = new_copies(&counts, &before).iter()
+            .filter(|(id, _)| self.db.cards.get(*id).is_some_and(|c| c.rarity != "basic"))
+            .map(|(_, qty)| qty)
+            .sum();
+        Ok(json!({"cards": counts.len(), "copies": counts.values().sum::<i64>(), "new": new}))
     }
 
     /// Returns (file name, bytes).

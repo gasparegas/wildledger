@@ -1,5 +1,5 @@
 [workspace]
-members = ["core"]
+members = ["app", "core", "scan"]
 resolver = "2"
 
 [workspace.package]

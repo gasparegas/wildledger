@@ -106,3 +106,14 @@ fn damaged_files_are_set_aside() {
     assert!(root.join("data/collection.json.damaged").exists());
     assert_eq!(engine.call("/api/cards", "en", None).unwrap(), json!([]));
 }
+
+#[test]
+fn a_scan_is_saved_and_compared_with_the_last_one() {
+    let root = fixture("scan");
+    let mut engine = engine(&root);
+    let before = std::fs::read(root.join("data/collection.json")).unwrap();
+    // 101 goes from 2 to 4, the basic land gains too, 109 is a shadow record.
+    let found = [(101, 4), (103, 12), (109, 4)].into_iter().collect();
+    assert_eq!(engine.save_scan(&found).unwrap(), json!({"cards": 2, "copies": 16, "new": 2}));
+    assert_eq!(std::fs::read(root.join("data/collection-previous.json")).unwrap(), before);
+}

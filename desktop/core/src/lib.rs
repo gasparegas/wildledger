@@ -6,6 +6,7 @@ mod export;
 mod formats;
 mod library;
 pub mod paths;
+mod refs;
 
 pub use account::{read_account, Account, Deck};
 pub use cards::{clean, name_key, parse_cost, Card, CardDatabase, LANGS};
