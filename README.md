@@ -80,6 +80,22 @@ Arena is looked for in the standard, Steam (any library) and Epic folders. If
 yours is elsewhere, set `ARENA_DIR` to the `MTGA` folder, after `sudo` on macOS:
 `sudo ARENA_DIR=/path/to/MTGA python3 -B -m wildledger scan`.
 
+## Desktop app (in progress)
+
+The same pages in a window of their own, with an **Update collection** button
+instead of a terminal. There is no download yet: build it with
+[Rust](https://rustup.rs) installed.
+
+```bash
+cargo install tauri-cli
+desktop/package.sh
+```
+
+The disk image ends up in `desktop/target/release/bundle/dmg`. It is not signed,
+so on first opening macOS stops it: allow it under *System Settings → Privacy &
+Security → Open Anyway*. Reading the collection through the app's password
+window has not been tried on a real game yet. Windows: not built yet.
+
 ## Status
 
 Early version. The collection reader has been used on macOS. **The Windows
@@ -98,7 +114,12 @@ Your data is stored in `~/Library/Application Support/Wildledger` (macOS) or
 ```bash
 python3 -m unittest
 node tests/test_search.js
+cargo test --manifest-path desktop/Cargo.toml
 ```
+
+The Rust engine must answer exactly as the Python one. After changing what the
+Python engine answers, run `python3 tests/golden.py` and then the Rust tests.
+The app's tests need `desktop/package.sh` to have run once.
 
 ## Credits and legal
 

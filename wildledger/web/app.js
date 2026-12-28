@@ -8,6 +8,21 @@ const PAGE_SIZE = 40;
 const SCRYFALL_SETS = { DAR: "dom", CONF: "con" };
 const PAGES = ["collection", "decks", "plan", "sets", "export", "guide"];
 
+// Inside the desktop app the engine is called directly; in a browser, over HTTP.
+const desktop = window.__TAURI__?.core;
+const KEPT = ["lists", "plan", "seen"];
+// Saved lists and choices: the app also keeps them in a file next to the collection.
+function keep(name, value) {
+  localStorage.setItem(name, value);
+  desktop?.invoke("store_set", { name, value }).catch(() => {});
+}
+async function recall() {
+  for (const name of desktop ? KEPT : []) {
+    const value = await desktop.invoke("store_get", { name }).catch(() => null);
+    value === null ? localStorage.removeItem(name) : localStorage.setItem(name, value);
+  }
+}
+
 const browserLang = navigator.language.slice(0, 2);
 let lang = localStorage.getItem("lang") || (LANGS[browserLang] ? browserLang : "en");
 let summary = null;
@@ -31,6 +46,10 @@ function el(tag, attributes = {}, ...children) {
 const hidden = text => el("span", { class: "sr" }, text);
 
 async function api(path, options) {
+  if (desktop) {
+    const body = options?.body ? JSON.parse(options.body) : null;
+    return desktop.invoke("api", { path, lang, body }).catch(code => { throw new Error(code); });
+  }
   const response = await fetch(`${path}?lang=${lang}`, options);
   const body = await response.json();
   if (!response.ok) throw new Error(body.error);
@@ -163,7 +182,40 @@ function copyButton(label, text) {
 const table = (...content) => el("div", { class: "scroll", tabindex: "0" }, el("table", {}, ...content));
 const heading = (label, numeric) => el("th", { scope: "col", class: numeric ? "num" : "" }, label);
 
+// Pressing it asks the system for your password, then saves what was found.
+let updating = false;
+function updateButton() {
+  const button = el("button", { class: "button", onclick: update }, t(updating ? "updating" : "update"));
+  button.disabled = updating;
+  return button;
+}
+async function update() {
+  if (updating) return;
+  updating = true;
+  render();
+  try {
+    const found = await desktop.invoke("update_collection", { prompt: t("passwordPrompt") });
+    summary = null;
+    for (const key of Object.keys(cache)) delete cache[key];
+    toast(t("updateDone", { n: found.cards, c: found.copies }));
+  } catch (code) {
+    const problem = { arena_not_running: "errRunning", no_access: "errAccess", not_found: "errFound", no_decks: "errDecks" };
+    // Cancelling the password window is a choice, not an error.
+    if (code !== "cancelled" && code !== "busy") toast(t(problem[code] || "errFailed"));
+  }
+  updating = false;
+  render();
+}
+
+function welcome() {
+  return [el("h2", { tabindex: "-1" }, t("welcomeTitle")), el("p", { class: "news" }, t("welcomeNotice")),
+    el("ol", {}, ["welcome1", "welcome2", "welcome3"].map(k => el("li", {}, t(k)))),
+    el("button", { class: "button", onclick: () => { keep("seen", "1"); render(true); } }, t("welcomeOk"))];
+}
+
 function updateHelp(open) {
+  if (desktop) return el("div", { class: "update" }, open ? el("p", {}, t("welcome2")) : "", updateButton(),
+    el("p", { class: "muted" }, t("passwordPrompt")));
   return el("details", { class: "update", open },
     el("summary", {}, t("howUpdate")),
     el("p", {}, t(summary.updated ? "rescan" : "empty")),
@@ -416,7 +468,7 @@ const RARE_FIRST = ["mythic", "rare", "uncommon", "common"];
 let draft = "";  // the pasted list survives a change of language or page
 let deckFilter = { text: "", incomplete: false };
 const savedLists = () => { try { return JSON.parse(localStorage.getItem("lists")) || []; } catch { return []; } };
-const storeLists = lists => localStorage.setItem("lists", JSON.stringify(lists));
+const storeLists = lists => keep("lists", JSON.stringify(lists));
 const analyze = text => api("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" },
                                              body: JSON.stringify({ text }) });
 // Fewer rare and mythic wildcards first: they are the hardest to get.
@@ -609,7 +661,7 @@ async function planPage() {
   const boxes = choices.map(choice => {
     const box = el("input", { type: "checkbox", onchange: e => {
       e.target.checked ? chosen.add(choice.key) : chosen.delete(choice.key);
-      localStorage.setItem("plan", JSON.stringify([...chosen]));
+      keep("plan", JSON.stringify([...chosen]));
       draw();
     } });
     box.checked = chosen.has(choice.key);
@@ -656,6 +708,7 @@ async function sharePicture() {
   canvas.setAttribute("aria-label", [...figures.map(([v, l]) => `${number(v)} ${l}`),
     ...best.map(s => `${setName(s.set)} ${Math.round(100 * s.have / s.total)}%`)].join(", "));
   const save = el("button", { onclick: () => canvas.toBlob(blob => {
+    if (desktop) return saveWith("save_image", async () => ({ bytes: [...new Uint8Array(await blob.arrayBuffer())] }));
     const link = el("a", { href: URL.createObjectURL(blob), download: "wildledger.png" });
     link.click();
     toast(t("downloading"));
@@ -740,8 +793,18 @@ async function setsPage() {
     all];
 }
 
+async function saveWith(command, args) {
+  try {
+    if (await desktop.invoke(command, await args())) toast(t("saved"));
+  } catch {
+    toast(t("errFailed"));
+  }
+}
+
 async function exportPage() {
-  const link = (kind, label) => el("a", { class: "button", href: `/export/${kind}?lang=${lang}`, download: true,
+  const link = (kind, label) => desktop
+    ? el("button", { class: "button", onclick: () => saveWith("save_export", async () => ({ kind, lang })) }, label)
+    : el("a", { class: "button", href: `/export/${kind}?lang=${lang}`, download: true,
                                                   onclick: () => toast(t("downloading")) }, label);
   return [status(), el("h3", {}, t("exportTitle")),
     el("div", { class: "bar" }, link("xlsx", t("excel")), link("csv", "CSV"), link("json", "JSON"), link("txt", t("arenaText"))),
@@ -775,6 +838,10 @@ async function render(moveFocus) {
     link.setAttribute("aria-current", link.dataset.page === tab ? "page" : "false");
   }
   const page = document.getElementById("page");
+  if (desktop && !localStorage.getItem("seen")) {
+    page.replaceChildren(...welcome());
+    return;
+  }
   const title = el("h2", { tabindex: "-1" }, t(tab));
   page.replaceChildren(title, el("p", { class: "muted", role: "status" }, t("loading")));
   if (moveFocus) title.focus();
@@ -786,8 +853,9 @@ async function render(moveFocus) {
       ...RARITY.slice(1).map(r => gem(r, summary.wildcards[r])));
     const content = await VIEWS[tab]();
     if (turn === drawing) { page.replaceChildren(title, ...content); if (moveFocus) title.focus(); }
-  } catch {
-    page.replaceChildren(title, el("p", { role: "alert" }, t("failed")));
+  } catch (error) {
+    const problem = error.message === "no_database" ? "noDatabase" : "failed";
+    page.replaceChildren(title, el("p", { role: "alert" }, t(problem)));
   }
 }
 
@@ -816,7 +884,7 @@ upButton.addEventListener("click", () => {
 
 // A scan run while the page is open shows up by itself. Nothing moves until you ask.
 setInterval(async () => {
-  if (!summary || document.hidden) return;
+  if (!summary || document.hidden || updating) return;
   let fresh;
   try { fresh = await api("/api/summary"); } catch { return; }
   if (fresh.updated === summary.updated) return;
@@ -828,4 +896,4 @@ document.getElementById("skip").addEventListener("click", e => {
   e.preventDefault();
   document.getElementById("page").focus();
 });
-render();
+recall().then(() => render());

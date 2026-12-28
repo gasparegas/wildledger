@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .DS_Store
 desktop/target/
+desktop/app/binaries/
+desktop/app/gen/
