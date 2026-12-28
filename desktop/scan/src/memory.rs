@@ -28,11 +28,20 @@ mod system {
 
     extern "C" {
         static mach_task_self_: u32;
+        fn getuid() -> u32;
+        fn geteuid() -> u32;
+        fn setuid(uid: u32) -> i32;
         fn task_for_pid(own: u32, pid: i32, task: *mut u32) -> i32;
         fn mach_vm_read(task: u32, address: u64, size: u64, data: *mut usize, count: *mut u32) -> i32;
         fn mach_vm_deallocate(task: u32, address: u64, size: u64) -> i32;
         fn mach_vm_region(task: u32, address: *mut u64, size: *mut u64, flavor: i32, info: *mut i32,
                           count: *mut u32, object: *mut u32) -> i32;
+    }
+
+    /// (who started the program, whose rights it has now).
+    pub fn ids() -> (u32, u32) {
+        // SAFETY: both calls only read.
+        unsafe { (getuid(), geteuid()) }
     }
 
     struct Mac {
@@ -42,7 +51,14 @@ mod system {
 
     fn arena_pid() -> Option<i32> {
         // Full path: this runs as administrator, so nothing may come from PATH.
-        let found = Command::new("/usr/bin/pgrep").args(["-x", "MTGA"]).output().ok()?;
+        let mut pgrep = Command::new("/usr/bin/pgrep");
+        pgrep.env_clear();
+        // Started by a person: only their own game, never somebody else's process.
+        let (real, _) = ids();
+        if real != 0 {
+            pgrep.args(["-U", &real.to_string()]);
+        }
+        let found = pgrep.args(["-x", "MTGA"]).output().ok()?;
         String::from_utf8_lossy(&found.stdout).split_whitespace().next()?.parse().ok()
     }
 
@@ -93,6 +109,12 @@ mod system {
         let mut task = 0;
         // SAFETY: `task` is a live local.
         if unsafe { task_for_pid(mach_task_self_, pid, &mut task) } != 0 {
+            return Err("no_access");
+        }
+        // The rights were only needed to get hold of the game: give them up.
+        let (real, effective) = ids();
+        // SAFETY: plain call; afterwards nothing here is privileged.
+        if real != 0 && effective == 0 && unsafe { setuid(real) } != 0 {
             return Err("no_access");
         }
         Ok(Box::new(Mac { task, pid }))
@@ -196,3 +218,11 @@ mod system {
 }
 
 pub use system::open_arena;
+
+/// (who started the program, whose rights it has now).
+pub fn ids() -> (u32, u32) {
+    #[cfg(target_os = "macos")]
+    return system::ids();
+    #[cfg(not(target_os = "macos"))]
+    (0, 0)
+}

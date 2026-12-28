@@ -14,7 +14,8 @@ press one button to update the collection. No terminal, no Python.
 Overlay, match history, accounts, cloud sync, automatic updates (first version).
 
 ## Anti-goals
-- Hiding that the app asks for administrator rights, or keeping them.
+- Hiding that the app asks for administrator rights, or keeping them without
+  being asked to (see "The installed reader").
 - Running the whole app as administrator.
 - Sending collection data anywhere.
 
@@ -46,6 +47,20 @@ Risk to accept: without a paid signing certificate, the `scan` program inside th
 app can be replaced by other software running as you, and would then receive
 administrator rights at the next update. Today's `sudo` command has the same
 weakness.
+
+## The installed reader (macOS, optional)
+Ticking "Don't ask me again" copies `scan` to
+`/Library/PrivilegedHelperTools`, owned by root and set-uid, after one password
+window. It then
+- serves only the person who installed it, and takes its request on standard
+  input, never a file path;
+- looks only for that person's own Arena process;
+- gives up its rights as soon as it holds the game, before reading;
+- is replaced (one more password) when the app's copy differs;
+- is removed by a button in the app.
+
+The app explains why the password is needed, and what stays on the Mac, before
+asking.
 
 ## Data
 Same folder and `collection.json` as the Python version, so your collection

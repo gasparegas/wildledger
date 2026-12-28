@@ -195,14 +195,32 @@ fn numbers(value: &Value) -> Option<Vec<u32>> {
     value.as_array()?.iter().map(|n| u32::try_from(n.as_u64()?).ok()).collect()
 }
 
-fn read_request(path: &Path) -> Option<Request> {
-    // This may run with raised rights: take only a small ordinary file.
-    let info = std::fs::metadata(path).ok()?;
-    if !info.is_file() || info.len() > MAX_INPUT {
+#[derive(Debug, PartialEq)]
+pub enum Caller {
+    /// Started normally, or already as administrator.
+    Plain,
+    /// The installed reader, started by the person who installed it.
+    Installed,
+    Refused,
+}
+
+/// `allowed` is the content of the file written when the reader was installed.
+pub fn caller(real: u32, effective: u32, allowed: Option<&str>) -> Caller {
+    if real == 0 || effective != 0 {
+        Caller::Plain
+    } else if allowed.and_then(|t| t.trim().parse().ok()) == Some(real) {
+        Caller::Installed
+    } else {
+        Caller::Refused
+    }
+}
+
+fn parse(source: impl Read) -> Option<Request> {
+    let mut text = String::new();
+    source.take(MAX_INPUT + 1).read_to_string(&mut text).ok()?;
+    if text.len() as u64 > MAX_INPUT {
         return None;
     }
-    let mut text = String::new();
-    std::fs::File::open(path).ok()?.take(MAX_INPUT).read_to_string(&mut text).ok()?;
     let value: Value = serde_json::from_str(&text).ok()?;
     let refs = value["refs"].as_object()?.iter()
         .map(|(id, pair)| Some((id.parse().ok()?, (pair[0].as_i64()?, pair[1].as_i64()?))))
@@ -212,10 +230,28 @@ fn read_request(path: &Path) -> Option<Request> {
         .then(|| Some(Request { known: numbers(&value["known"])?.into_iter().collect(), search, refs }))?
 }
 
+fn read_request(path: &Path) -> Option<Request> {
+    // This may run with raised rights: take only a small ordinary file.
+    let info = std::fs::metadata(path).ok()?;
+    if !info.is_file() || info.len() > MAX_INPUT {
+        return None;
+    }
+    parse(std::fs::File::open(path).ok()?)
+}
+
 /// The whole job of the program: one JSON answer.
 pub fn run(input: &Path, open: impl FnOnce() -> Result<Box<dyn Memory>, &'static str>) -> Value {
+    answer(read_request(input), open)
+}
+
+/// The installed reader takes its request on standard input, never as a path.
+pub fn run_piped(input: impl Read, open: impl FnOnce() -> Result<Box<dyn Memory>, &'static str>) -> Value {
+    answer(parse(input), open)
+}
+
+fn answer(request: Option<Request>, open: impl FnOnce() -> Result<Box<dyn Memory>, &'static str>) -> Value {
     let failed = |code: &str| json!({"ok": false, "error": code});
-    let Some(request) = read_request(input) else { return failed("bad_input") };
+    let Some(request) = request else { return failed("bad_input") };
     let memory = match open() {
         Ok(memory) => memory,
         Err(code) => return failed(code),

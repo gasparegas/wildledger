@@ -10,7 +10,7 @@ const PAGES = ["collection", "decks", "plan", "sets", "export", "guide"];
 
 // Inside the desktop app the engine is called directly; in a browser, over HTTP.
 const desktop = window.__TAURI__?.core;
-const KEPT = ["lists", "plan", "seen"];
+const KEPT = ["lists", "plan", "seen", "remember"];
 // Saved lists and choices: the app also keeps them in a file next to the collection.
 function keep(name, value) {
   localStorage.setItem(name, value);
@@ -201,7 +201,8 @@ async function update() {
   updating = true;
   render();
   try {
-    const found = await desktop.invoke("update_collection", { prompt: t("passwordPrompt") });
+    const found = await desktop.invoke("update_collection",
+      { prompt: t(remember() ? "installPrompt" : "passwordPrompt"), remember: remember() });
     summary = null;
     for (const key of Object.keys(cache)) delete cache[key];
     toast(t("updateDone", { n: found.cards, c: found.copies }));
@@ -214,15 +215,42 @@ async function update() {
   render();
 }
 
+// The installed reader: asked for once, always by choice, always removable.
+let reader = { supported: false, installed: false, present: false };
+const remember = () => reader.supported && localStorage.getItem("remember") === "1";
+const whyPassword = open => el("details", { class: "why", open }, el("summary", {}, t("whyTitle")),
+  ["why1", "why2", "why3"].map(k => el("p", {}, t(k))));
+function readerChoice() {
+  if (!reader.supported) return "";
+  if (reader.installed) return el("p", {}, t("installed"));
+  const box = el("input", { type: "checkbox", onchange: e => keep("remember", e.target.checked ? "1" : "0") });
+  box.checked = remember();
+  return el("div", {}, el("label", {}, box, " ", t("remember")), el("p", { class: "muted" }, t("rememberNote")));
+}
+function removeButton() {
+  if (!reader.present) return "";
+  return el("p", {}, el("button", { onclick: async () => {
+    try {
+      await desktop.invoke("remove_reader", { prompt: t("removePrompt") });
+      keep("remember", "0");
+      toast(t("removed"));
+    } catch (code) {
+      if (code !== "cancelled") toast(t("errFailed"));
+    }
+    render();
+  } }, t("removeReader")));
+}
+
 function welcome() {
   return [el("h2", { tabindex: "-1" }, t("welcomeTitle")), el("p", { class: "news" }, t("welcomeNotice")),
     el("ol", {}, ["welcome1", "welcome2", "welcome3"].map(k => el("li", {}, t(k)))),
+    whyPassword(true),
     el("button", { class: "button", onclick: () => { keep("seen", "1"); render(true); } }, t("welcomeOk"))];
 }
 
 function updateHelp(open) {
   if (desktop) return el("div", { class: "update" }, open ? el("p", {}, t("welcome2")) : "", updateButton(),
-    el("p", { class: "muted" }, t("passwordPrompt")));
+    readerChoice(), whyPassword(open), removeButton());
   return el("details", { class: "update", open },
     el("summary", {}, t("howUpdate")),
     el("p", {}, t(summary.updated ? "rescan" : "empty")),
@@ -854,6 +882,7 @@ async function render(moveFocus) {
   if (moveFocus) title.focus();
   try {
     summary ??= await api("/api/summary");
+    if (desktop) reader = await desktop.invoke("reader_status").catch(() => reader);
     terms = await load("terms");
     if (!Object.keys(setNames).length) await loadSetNames();
     document.getElementById("purse").replaceChildren(el("span", { class: "muted" }, t("wildcards")),

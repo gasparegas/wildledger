@@ -1,12 +1,13 @@
 // No console window on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod reader;
 mod scan_run;
 mod slot;
 mod store;
 
 use serde_json::Value;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use tauri::State;
@@ -67,29 +68,57 @@ fn scan_program() -> Result<PathBuf, String> {
     beside.is_file().then_some(beside).ok_or("scan_failed".into())
 }
 
-fn scan(shared: &Shared, prompt: &str) -> Result<Value, String> {
+fn scan(shared: &Shared, prompt: &str, remember: bool) -> Result<Value, String> {
     let program = scan_program()?;
     // The engine is not held while the person types the password and the scan runs.
     let input = shared.engine(|engine| Ok(engine.scan_input()))?.ok_or("no_decks")?;
-    let counts = scan_run::collect(&input, scan_run::arena_running(), |file| scan_run::start(&program, file, prompt))?;
+    let running = scan_run::arena_running();
+    let mac = cfg!(target_os = "macos");
+    let mut installed = mac && reader::is_current(Path::new(reader::HELPER), &program);
+    // Only install when there is something to read right after.
+    if mac && remember && !installed && running {
+        reader::install(&program, prompt)?;
+        installed = true;
+    }
+    let counts = scan_run::collect(&input, running, |file| {
+        if installed {
+            reader::start(file)
+        } else {
+            scan_run::start(&program, file, prompt)
+        }
+    })?;
     shared.engine(|engine| engine.save_scan(&counts))
 }
 
 #[tauri::command(async)]
-fn update_collection(shared: State<Shared>, prompt: String) -> Result<Value, String> {
+fn update_collection(shared: State<Shared>, prompt: String, remember: bool) -> Result<Value, String> {
     if shared.scanning.swap(true, Ordering::SeqCst) {
         return Err("busy".into());
     }
-    let result = scan(&shared, &prompt);
+    let result = scan(&shared, &prompt, remember);
     shared.scanning.store(false, Ordering::SeqCst);
     result
+}
+
+/// Whether this system can install the reader, and whether it has.
+#[tauri::command]
+fn reader_status() -> Value {
+    let installed = scan_program().is_ok_and(|p| reader::is_current(Path::new(reader::HELPER), &p));
+    serde_json::json!({"supported": cfg!(target_os = "macos"), "installed": installed,
+                       "present": Path::new(reader::HELPER).exists()})
+}
+
+#[tauri::command(async)]
+fn remove_reader(prompt: String) -> Result<(), String> {
+    reader::remove(&prompt)
 }
 
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(Shared::default())
-        .invoke_handler(tauri::generate_handler![api, save_export, save_image, store_get, store_set, update_collection])
+        .invoke_handler(tauri::generate_handler![api, save_export, save_image, store_get, store_set, update_collection,
+                                                 reader_status, remove_reader])
         .run(tauri::generate_context!())
         .expect("the window could not be opened");
 }

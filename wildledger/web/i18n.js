@@ -195,7 +195,18 @@ const TEXT = {
   "welcome1": "In Arena, turn on Options > Account > Detailed Logs, then restart the game.",
   "welcome2": "Open Arena and leave it on the Decks screen.",
   "welcome3": "Press “Update collection” in Wildledger.",
-  "welcomeOk": "I understand"
+  "welcomeOk": "I understand",
+  "whyTitle": "Why does it ask for a password?",
+  "why1": "Your full collection exists only in the memory of the running game. macOS lets only an administrator read another program, so it asks for your password, in its own window. Wildledger never sees it.",
+  "why2": "The small program that gets this permission only reads: it changes nothing in the game and sends nothing anywhere. The only internet use is card pictures and set names from Scryfall.",
+  "why3": "The app is not signed with a paid Apple certificate, so macOS also warns about an unknown developer the first time you open it.",
+  "remember": "Don’t ask me again",
+  "rememberNote": "Installs the small reader on this Mac with permission to read Arena. You type the password once, and again after an app update. You can remove it at any time.",
+  "installed": "The reader is installed: no password needed.",
+  "installPrompt": "Wildledger will install its small reader, so that it can read your Arena collection without asking again.",
+  "removeReader": "Remove the reader",
+  "removePrompt": "Wildledger will remove the reader it installed.",
+  "removed": "Reader removed."
  },
  "it": {
   "collection": "Collezione",
@@ -391,7 +402,18 @@ const TEXT = {
   "welcome1": "In Arena attiva Opzioni > Account > Registri dettagliati, poi riavvia il gioco.",
   "welcome2": "Apri Arena e lasciala sulla schermata Mazzi.",
   "welcome3": "Premi “Aggiorna collezione” in Wildledger.",
-  "welcomeOk": "Ho capito"
+  "welcomeOk": "Ho capito",
+  "whyTitle": "Perché chiede la password?",
+  "why1": "La collezione completa esiste solo nella memoria del gioco aperto. macOS permette solo a un amministratore di leggere un altro programma, quindi chiede la password, in una sua finestra. Wildledger non la vede.",
+  "why2": "Il piccolo programma che riceve questo permesso legge soltanto: non modifica il gioco e non invia niente. Internet serve solo per le immagini delle carte e i nomi dei set, da Scryfall.",
+  "why3": "L’app non è firmata con un certificato Apple a pagamento, per questo alla prima apertura macOS avvisa che lo sviluppatore è sconosciuto.",
+  "remember": "Non chiedermelo più",
+  "rememberNote": "Installa su questo Mac il piccolo lettore con il permesso di leggere Arena. La password si scrive una volta, e di nuovo dopo un aggiornamento dell’app. Puoi rimuoverlo quando vuoi.",
+  "installed": "Il lettore è installato: la password non serve.",
+  "installPrompt": "Wildledger installerà il suo piccolo lettore, per leggere la collezione di Arena senza chiederlo di nuovo.",
+  "removeReader": "Rimuovi il lettore",
+  "removePrompt": "Wildledger rimuoverà il lettore che ha installato.",
+  "removed": "Lettore rimosso."
  },
  "fr": {
   "collection": "Collection",
@@ -587,7 +609,18 @@ const TEXT = {
   "welcome1": "Dans Arena, activez Options > Compte > Journaux détaillés, puis redémarrez le jeu.",
   "welcome2": "Ouvrez Arena et restez sur l’écran Decks.",
   "welcome3": "Appuyez sur « Mettre à jour la collection » dans Wildledger.",
-  "welcomeOk": "J’ai compris"
+  "welcomeOk": "J’ai compris",
+  "whyTitle": "Pourquoi un mot de passe ?",
+  "why1": "La collection complète n’existe que dans la mémoire du jeu ouvert. macOS ne permet qu’à un administrateur de lire un autre programme : il demande donc le mot de passe, dans sa propre fenêtre. Wildledger ne le voit jamais.",
+  "why2": "Le petit programme qui reçoit cette autorisation ne fait que lire : il ne modifie pas le jeu et n’envoie rien. Internet sert seulement aux images des cartes et aux noms des extensions, via Scryfall.",
+  "why3": "L’application n’est pas signée avec un certificat Apple payant ; macOS signale donc un développeur inconnu à la première ouverture.",
+  "remember": "Ne plus me le demander",
+  "rememberNote": "Installe sur ce Mac le petit lecteur autorisé à lire Arena. Le mot de passe est demandé une fois, puis après une mise à jour de l’application. Vous pouvez le retirer à tout moment.",
+  "installed": "Le lecteur est installé : aucun mot de passe nécessaire.",
+  "installPrompt": "Wildledger va installer son petit lecteur pour lire votre collection Arena sans redemander.",
+  "removeReader": "Retirer le lecteur",
+  "removePrompt": "Wildledger va retirer le lecteur qu’il a installé.",
+  "removed": "Lecteur retiré."
  },
  "de": {
   "collection": "Sammlung",
@@ -783,7 +816,18 @@ const TEXT = {
   "welcome1": "Aktiviere in Arena Optionen > Konto > Detaillierte Protokolle und starte das Spiel neu.",
   "welcome2": "Öffne Arena und bleib in der Deckansicht.",
   "welcome3": "Drücke in Wildledger auf „Sammlung aktualisieren“.",
-  "welcomeOk": "Verstanden"
+  "welcomeOk": "Verstanden",
+  "whyTitle": "Warum wird ein Passwort verlangt?",
+  "why1": "Die vollständige Sammlung gibt es nur im Speicher des laufenden Spiels. macOS erlaubt nur Administratoren, ein anderes Programm zu lesen, und fragt deshalb in einem eigenen Fenster nach dem Passwort. Wildledger sieht es nie.",
+  "why2": "Das kleine Programm mit dieser Berechtigung liest nur: Es ändert nichts im Spiel und sendet nichts. Das Internet wird nur für Kartenbilder und Set-Namen von Scryfall genutzt.",
+  "why3": "Die App ist nicht mit einem kostenpflichtigen Apple-Zertifikat signiert, deshalb warnt macOS beim ersten Öffnen vor einem unbekannten Entwickler.",
+  "remember": "Nicht mehr fragen",
+  "rememberNote": "Installiert auf diesem Mac den kleinen Leser mit der Berechtigung, Arena zu lesen. Das Passwort wird einmal verlangt und erneut nach einem App-Update. Du kannst ihn jederzeit entfernen.",
+  "installed": "Der Leser ist installiert: kein Passwort nötig.",
+  "installPrompt": "Wildledger installiert seinen kleinen Leser, um deine Arena-Sammlung ohne erneute Nachfrage zu lesen.",
+  "removeReader": "Leser entfernen",
+  "removePrompt": "Wildledger entfernt den installierten Leser.",
+  "removed": "Leser entfernt."
  },
  "es": {
   "collection": "Colección",
@@ -979,7 +1023,18 @@ const TEXT = {
   "welcome1": "En Arena, activa Opciones > Cuenta > Registros detallados y reinicia el juego.",
   "welcome2": "Abre Arena y déjalo en la pantalla de mazos.",
   "welcome3": "Pulsa «Actualizar colección» en Wildledger.",
-  "welcomeOk": "Entendido"
+  "welcomeOk": "Entendido",
+  "whyTitle": "¿Por qué pide la contraseña?",
+  "why1": "La colección completa solo está en la memoria del juego abierto. macOS solo deja a un administrador leer otro programa, por eso pide la contraseña en su propia ventana. Wildledger no la ve.",
+  "why2": "El pequeño programa que recibe ese permiso solo lee: no cambia nada del juego ni envía nada. Internet se usa solo para las imágenes de las cartas y los nombres de las colecciones, de Scryfall.",
+  "why3": "La app no está firmada con un certificado de Apple de pago, por eso macOS avisa de un desarrollador desconocido al abrirla por primera vez.",
+  "remember": "No volver a preguntar",
+  "rememberNote": "Instala en este Mac el pequeño lector con permiso para leer Arena. La contraseña se escribe una vez, y de nuevo tras actualizar la app. Puedes quitarlo cuando quieras.",
+  "installed": "El lector está instalado: no hace falta contraseña.",
+  "installPrompt": "Wildledger instalará su pequeño lector para leer tu colección de Arena sin volver a preguntar.",
+  "removeReader": "Quitar el lector",
+  "removePrompt": "Wildledger quitará el lector que instaló.",
+  "removed": "Lector quitado."
  },
  "pt": {
   "collection": "Coleção",
@@ -1175,7 +1230,18 @@ const TEXT = {
   "welcome1": "No Arena, ative Opções > Conta > Registros detalhados e reinicie o jogo.",
   "welcome2": "Abra o Arena e deixe na tela de decks.",
   "welcome3": "Pressione “Atualizar coleção” no Wildledger.",
-  "welcomeOk": "Entendi"
+  "welcomeOk": "Entendi",
+  "whyTitle": "Por que pede a senha?",
+  "why1": "A coleção completa só existe na memória do jogo aberto. O macOS só deixa um administrador ler outro programa, por isso pede a senha numa janela do próprio sistema. O Wildledger não a vê.",
+  "why2": "O pequeno programa que recebe essa permissão só lê: não altera o jogo e não envia nada. A internet serve apenas para as imagens dos cards e os nomes das coleções, do Scryfall.",
+  "why3": "O app não é assinado com um certificado pago da Apple, por isso o macOS avisa sobre um desenvolvedor desconhecido na primeira abertura.",
+  "remember": "Não perguntar de novo",
+  "rememberNote": "Instala neste Mac o pequeno leitor com permissão para ler o Arena. A senha é digitada uma vez, e de novo após atualizar o app. Você pode removê-lo quando quiser.",
+  "installed": "O leitor está instalado: não precisa de senha.",
+  "installPrompt": "O Wildledger vai instalar seu pequeno leitor para ler sua coleção do Arena sem perguntar de novo.",
+  "removeReader": "Remover o leitor",
+  "removePrompt": "O Wildledger vai remover o leitor que instalou.",
+  "removed": "Leitor removido."
  },
  "ja": {
   "collection": "コレクション",
@@ -1371,7 +1437,18 @@ const TEXT = {
   "welcome1": "アリーナのオプション > アカウントで詳細ログを有効にし、ゲームを再起動してください。",
   "welcome2": "アリーナを起動し、デッキ画面のままにしてください。",
   "welcome3": "Wildledgerで「コレクションを更新」を押してください。",
-  "welcomeOk": "理解しました"
+  "welcomeOk": "理解しました",
+  "whyTitle": "なぜパスワードが必要？",
+  "why1": "コレクション全体は、起動中のゲームのメモリにしかありません。macOSは管理者にだけ他のプログラムの読み取りを許すため、システム自身の画面でパスワードを求めます。Wildledgerには見えません。",
+  "why2": "この権限を受け取る小さなプログラムは読み取るだけです。ゲームを変更せず、何も送信しません。インターネットはScryfallのカード画像とセット名の取得にのみ使います。",
+  "why3": "このアプリはAppleの有料証明書で署名されていないため、初回起動時にmacOSが「開発元不明」と警告します。",
+  "remember": "次から聞かない",
+  "rememberNote": "アリーナを読み取る権限を持つ小さな読み取りツールをこのMacにインストールします。パスワード入力は最初の一回と、アプリ更新後だけです。いつでも削除できます。",
+  "installed": "読み取りツールはインストール済みです。パスワードは不要です。",
+  "installPrompt": "Wildledgerは、次回から確認せずにコレクションを読めるよう、小さな読み取りツールをインストールします。",
+  "removeReader": "読み取りツールを削除",
+  "removePrompt": "Wildledgerはインストールした読み取りツールを削除します。",
+  "removed": "削除しました。"
  },
  "ko": {
   "collection": "컬렉션",
@@ -1567,6 +1644,17 @@ const TEXT = {
   "welcome1": "아레나에서 옵션 > 계정 > 상세 로그를 켠 뒤 게임을 다시 시작하세요.",
   "welcome2": "아레나를 열고 덱 화면에 두세요.",
   "welcome3": "Wildledger에서 ‘컬렉션 업데이트’를 누르세요.",
-  "welcomeOk": "알겠습니다"
+  "welcomeOk": "알겠습니다",
+  "whyTitle": "왜 비밀번호를 묻나요?",
+  "why1": "전체 컬렉션은 실행 중인 게임의 메모리에만 있습니다. macOS는 관리자만 다른 프로그램을 읽게 하므로 시스템 창에서 비밀번호를 묻습니다. Wildledger는 비밀번호를 볼 수 없습니다.",
+  "why2": "이 권한을 받는 작은 프로그램은 읽기만 합니다. 게임을 바꾸지 않고 아무것도 보내지 않습니다. 인터넷은 Scryfall의 카드 이미지와 세트 이름에만 씁니다.",
+  "why3": "앱이 유료 Apple 인증서로 서명되지 않아, 처음 열 때 macOS가 확인되지 않은 개발자라고 경고합니다.",
+  "remember": "다시 묻지 않기",
+  "rememberNote": "아레나를 읽을 권한이 있는 작은 리더를 이 Mac에 설치합니다. 비밀번호는 처음 한 번, 그리고 앱 업데이트 후에만 입력합니다. 언제든 제거할 수 있습니다.",
+  "installed": "리더가 설치되어 있어 비밀번호가 필요 없습니다.",
+  "installPrompt": "Wildledger가 다시 묻지 않고 컬렉션을 읽도록 작은 리더를 설치합니다.",
+  "removeReader": "리더 제거",
+  "removePrompt": "Wildledger가 설치한 리더를 제거합니다.",
+  "removed": "리더를 제거했습니다."
  }
 };

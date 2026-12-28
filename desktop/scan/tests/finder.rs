@@ -103,3 +103,15 @@ fn a_game_that_dies_halfway_gives_no_collection() {
     let answer = run(&input, || Ok(Box::new(Dying(fake))));
     assert_eq!(answer, serde_json::json!({"ok": false, "error": "arena_not_running"}));
 }
+
+/// Installed with rights, the reader serves one person and takes no file path.
+#[test]
+fn the_installed_reader_only_serves_who_installed_it() {
+    use wildledger_scan::{caller, Caller};
+    assert_eq!(caller(501, 501, None), Caller::Plain);
+    assert_eq!(caller(0, 0, None), Caller::Plain); // sudo or the password window
+    assert_eq!(caller(501, 0, Some("501\n")), Caller::Installed);
+    for other in [Some("502"), Some(""), Some("x"), None] {
+        assert_eq!(caller(501, 0, other), Caller::Refused);
+    }
+}
