@@ -6,7 +6,7 @@ from pathlib import Path
 from . import arena_log, export, paths
 from .cards import LANGS, CardDatabase, name_key
 from .formats import copy_limits, legal_names, read_formats
-from .library import Library, load_collection, new_copies, previous_path
+from .library import Library, load_collection, new_copies, previous_path, real_copies
 
 PROJECT = Path(__file__).resolve().parent.parent
 
@@ -113,7 +113,9 @@ class App:
 
     def _gained(self, counts: dict) -> dict:
         previous, _ = load_collection(previous_path(self.data / "collection.json"))
-        return new_copies(counts, previous)
+        gained = new_copies(counts, real_copies(self.db.cards, previous))
+        # Basic lands are unlimited, so more of them is not news.
+        return {i: q for i, q in gained.items() if self.db.cards[i].rarity != "basic"}
 
     def _describe(self, card_id: int, lang: str) -> dict:
         card = self.db.cards[card_id]

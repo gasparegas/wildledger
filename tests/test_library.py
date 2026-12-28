@@ -7,7 +7,7 @@ from pathlib import Path
 from tests.helpers import make_database
 from wildledger import export
 from wildledger.app import mana_from
-from wildledger.cards import CardDatabase, name_key, parse_cost
+from wildledger.cards import Card, CardDatabase, name_key, parse_cost
 from wildledger.library import (Library, load_collection, new_copies, previous_path,
                                 save_collection)
 
@@ -31,6 +31,15 @@ class TextTest(unittest.TestCase):
         self.assertEqual(db.all_rules("en")[102], "{T}: Add {W}.")
         terms = db.terms("it")
         self.assertEqual((terms["colors"]["B"], terms["types"]["enchantment"]), ("Nero", "Incantesimo"))
+
+
+class ShadowCopyTest(unittest.TestCase):
+    def test_old_rebalanced_records_are_not_counted_twice(self):
+        cards = {1: Card(1, "Cloister Gargoyle", "AFR", "7", "uncommon"),
+                 2: Card(2, "A-Cloister Gargoyle", "AFR", "7", "uncommon", primary=False)}
+        library = Library(cards, {1: 4, 2: 4})
+        self.assertEqual(library.owned["cloister gargoyle"], 4)
+        self.assertEqual(library.counts, {1: 4})
 
 
 class PastedListTest(unittest.TestCase):

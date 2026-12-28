@@ -46,6 +46,16 @@ def load_collection(path: Path) -> tuple:
     return {int(k): v for k, v in body["cards"].items()}, body.get("updated", 0)
 
 
+def real_copies(cards: dict, counts: dict) -> dict:
+    """Drop the shadow copies of old rebalanced cards.
+
+    For an "A-" record that is not a card of its own, Arena's memory repeats
+    the quantity of the original, which would count those cards twice.
+    """
+    return {i: q for i, q in counts.items()
+            if not (i in cards and cards[i].name.startswith("A-") and not cards[i].primary)}
+
+
 def new_copies(current: dict, previous: dict) -> dict:
     """Card id -> copies gained. Empty on the first scan."""
     if not previous:
@@ -55,6 +65,7 @@ def new_copies(current: dict, previous: dict) -> dict:
 
 class Library:
     def __init__(self, cards: dict, counts: dict):
+        counts = real_copies(cards, counts)
         self.cards = cards
         self.counts = counts
         self.owned = Counter()

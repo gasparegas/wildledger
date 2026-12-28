@@ -10,7 +10,7 @@ from . import APP_NAME, arena_log, finder, memory, paths
 from .app import App
 from .cards import CardDatabase
 from .demo import make_demo
-from .library import load_collection, new_copies, save_collection
+from .library import load_collection, new_copies, real_copies, save_collection
 from .server import make_server
 
 
@@ -39,12 +39,14 @@ def scan() -> int:
         return 1
     counts, matched, total = found
     target = paths.data_dir() / "collection.json"
-    before, _ = load_collection(target)
+    before = real_copies(cards, load_collection(target)[0])
+    counts = real_copies(cards, counts)
     save_collection(target, counts)
     print(f"Done: {len(counts)} different cards, {sum(counts.values())} copies "
           f"({matched}/{total} cards from your decks recognised).")
     if before:
-        print(f"New since last time: {sum(new_copies(counts, before).values())} copies.")
+        gained = sum(q for i, q in new_copies(counts, before).items() if cards[i].rarity != "basic")
+        print(f"New since last time: {gained} copies.")
     return 0
 
 
