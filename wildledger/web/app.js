@@ -143,10 +143,12 @@ async function copy(text) {
   } catch {
     const box = el("textarea", { class: "sr", readonly: true });
     box.value = text;
+    const focused = document.activeElement;
     (dialog.open ? dialog : document.body).append(box);
     box.select();
     const done = document.execCommand("copy");
     box.remove();
+    focused?.focus();
     return done;
   }
 }
@@ -181,7 +183,9 @@ function step(by) {
   const at = browsing.at + by;
   if (at >= 0 && at < browsing.ids.length) openCard(browsing.ids[at], browsing.ids);
 }
-dialog.addEventListener("keydown", e => {
+// Listen on the page: focus can fall outside the dialog, for instance after copying.
+addEventListener("keydown", e => {
+  if (!dialog.open) return;
   if (e.key === "ArrowLeft") step(-1);
   if (e.key === "ArrowRight") step(1);
 });
