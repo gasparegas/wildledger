@@ -8,4 +8,7 @@ const yes = ["", "blood", "squisito", "t:ench", "t:incant", "o:\"loses life\"", 
 const no = ["goblin", "t:creature", "r:common", "c:wb", "mv<5", "q<4", "-c:b", "f:standard"];
 for (const q of yes) assert.ok(matcher(q, { enchantment: "Incantesimo" })(card), q);
 for (const q of no) assert.ok(!matcher(q)(card), q);
+// English keywords work whatever language the page is in.
+const local = { ...card, text: "Legame vitale", text_en: "Lifelink" };
+for (const q of ["lifelink", "o:lifelink", "vitale"]) assert.ok(matcher(q)(local), q);
 console.log("search ok");

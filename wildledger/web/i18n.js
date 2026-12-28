@@ -26,7 +26,7 @@ const TEXT = {
   "byName": "Sort by name",
   "byCost": "Sort by mana value",
   "byRarity": "Sort by rarity",
-  "shown": "{n} cards, {c} copies",
+  "shown": "Cards: {n}, copies: {c}",
   "nothing": "No card matches these filters.",
   "reset": "Clear filters",
   "more": "Show more",
@@ -171,7 +171,10 @@ const TEXT = {
   "listB": "Second list",
   "mainZone": "Main deck",
   "sameLists": "The two lists are identical.",
-  "inBoth": "Cards in both lists: {n}. Below, only what differs."
+  "inBoth": "Cards in both lists: {n}. Below, only what differs.",
+  "findDeck": "Find a deck by name",
+  "onlyIncomplete": "Only decks with missing cards",
+  "noDeck": "No deck matches."
  },
  "it": {
   "collection": "Collezione",
@@ -198,7 +201,7 @@ const TEXT = {
   "byName": "Ordina per nome",
   "byCost": "Ordina per valore di mana",
   "byRarity": "Ordina per rarità",
-  "shown": "{n} carte, {c} copie",
+  "shown": "Carte: {n}, copie: {c}",
   "nothing": "Nessuna carta corrisponde ai filtri.",
   "reset": "Azzera filtri",
   "more": "Mostra altre",
@@ -343,7 +346,10 @@ const TEXT = {
   "listB": "Seconda lista",
   "mainZone": "Mazzo principale",
   "sameLists": "Le due liste sono identiche.",
-  "inBoth": "Carte in comune: {n}. Sotto, solo le differenze."
+  "inBoth": "Carte in comune: {n}. Sotto, solo le differenze.",
+  "findDeck": "Cerca un mazzo per nome",
+  "onlyIncomplete": "Solo mazzi con carte mancanti",
+  "noDeck": "Nessun mazzo corrisponde."
  },
  "fr": {
   "collection": "Collection",
@@ -370,7 +376,7 @@ const TEXT = {
   "byName": "Trier par nom",
   "byCost": "Trier par valeur de mana",
   "byRarity": "Trier par rareté",
-  "shown": "{n} cartes, {c} exemplaires",
+  "shown": "Cartes : {n}, exemplaires : {c}",
   "nothing": "Aucune carte ne correspond.",
   "reset": "Effacer les filtres",
   "more": "Voir plus",
@@ -515,7 +521,10 @@ const TEXT = {
   "listB": "Seconde liste",
   "mainZone": "Deck principal",
   "sameLists": "Les deux listes sont identiques.",
-  "inBoth": "Cartes en commun : {n}. Ci-dessous, les différences."
+  "inBoth": "Cartes en commun : {n}. Ci-dessous, les différences.",
+  "findDeck": "Chercher un deck par son nom",
+  "onlyIncomplete": "Seulement les decks incomplets",
+  "noDeck": "Aucun deck ne correspond."
  },
  "de": {
   "collection": "Sammlung",
@@ -542,7 +551,7 @@ const TEXT = {
   "byName": "Nach Name",
   "byCost": "Nach Manabetrag",
   "byRarity": "Nach Seltenheit",
-  "shown": "{n} Karten, {c} Exemplare",
+  "shown": "Karten: {n}, Exemplare: {c}",
   "nothing": "Keine Karte passt zu den Filtern.",
   "reset": "Filter zurücksetzen",
   "more": "Mehr anzeigen",
@@ -687,7 +696,10 @@ const TEXT = {
   "listB": "Zweite Liste",
   "mainZone": "Hauptdeck",
   "sameLists": "Die beiden Listen sind identisch.",
-  "inBoth": "Gemeinsame Karten: {n}. Unten nur die Unterschiede."
+  "inBoth": "Gemeinsame Karten: {n}. Unten nur die Unterschiede.",
+  "findDeck": "Deck nach Namen suchen",
+  "onlyIncomplete": "Nur unvollständige Decks",
+  "noDeck": "Kein Deck passt."
  },
  "es": {
   "collection": "Colección",
@@ -714,7 +726,7 @@ const TEXT = {
   "byName": "Ordenar por nombre",
   "byCost": "Ordenar por valor de maná",
   "byRarity": "Ordenar por rareza",
-  "shown": "{n} cartas, {c} copias",
+  "shown": "Cartas: {n}, copias: {c}",
   "nothing": "Ninguna carta coincide.",
   "reset": "Quitar filtros",
   "more": "Mostrar más",
@@ -859,7 +871,10 @@ const TEXT = {
   "listB": "Segunda lista",
   "mainZone": "Mazo principal",
   "sameLists": "Las dos listas son idénticas.",
-  "inBoth": "Cartas en común: {n}. Abajo, solo las diferencias."
+  "inBoth": "Cartas en común: {n}. Abajo, solo las diferencias.",
+  "findDeck": "Buscar un mazo por nombre",
+  "onlyIncomplete": "Solo mazos incompletos",
+  "noDeck": "Ningún mazo coincide."
  },
  "pt": {
   "collection": "Coleção",
@@ -886,7 +901,7 @@ const TEXT = {
   "byName": "Ordenar por nome",
   "byCost": "Ordenar por valor de mana",
   "byRarity": "Ordenar por raridade",
-  "shown": "{n} cartas, {c} cópias",
+  "shown": "Cartas: {n}, cópias: {c}",
   "nothing": "Nenhuma carta corresponde.",
   "reset": "Limpar filtros",
   "more": "Mostrar mais",
@@ -1031,7 +1046,10 @@ const TEXT = {
   "listB": "Segunda lista",
   "mainZone": "Deck principal",
   "sameLists": "As duas listas são idênticas.",
-  "inBoth": "Cartas em comum: {n}. Abaixo, só as diferenças."
+  "inBoth": "Cartas em comum: {n}. Abaixo, só as diferenças.",
+  "findDeck": "Buscar deck pelo nome",
+  "onlyIncomplete": "Só decks incompletos",
+  "noDeck": "Nenhum deck corresponde."
  },
  "ja": {
   "collection": "コレクション",
@@ -1203,7 +1221,10 @@ const TEXT = {
   "listB": "2つ目のリスト",
   "mainZone": "メインデッキ",
   "sameLists": "2つのリストは同じです。",
-  "inBoth": "共通カード：{n}枚。以下は違いのみです。"
+  "inBoth": "共通カード：{n}枚。以下は違いのみです。",
+  "findDeck": "デッキ名で検索",
+  "onlyIncomplete": "不足カードのあるデッキのみ",
+  "noDeck": "該当するデッキはありません。"
  },
  "ko": {
   "collection": "컬렉션",
@@ -1375,6 +1396,9 @@ const TEXT = {
   "listB": "두 번째 목록",
   "mainZone": "메인 덱",
   "sameLists": "두 목록이 같습니다.",
-  "inBoth": "공통 카드: {n}장. 아래는 차이점입니다."
+  "inBoth": "공통 카드: {n}장. 아래는 차이점입니다.",
+  "findDeck": "덱 이름으로 찾기",
+  "onlyIncomplete": "빠진 카드가 있는 덱만",
+  "noDeck": "일치하는 덱이 없습니다."
  }
 };

@@ -190,10 +190,11 @@ class App:
     def collection(self, lang: str) -> list:
         library, _ = self._library()
         rules = self.rules(lang)
+        english = self.rules("en") if lang != "en" else {}  # players also search in English
         gained = self._gained(library.counts)
         legal = self.legality()
         return [{**self._describe(i, lang), "count": qty,
-                 "owned": library.owned[name_key(self.db.cards[i].name)], "text": rules.get(i, ""),
+                 "owned": library.owned[name_key(self.db.cards[i].name)], "text": rules.get(i, ""), "text_en": english.get(i, ""),
                  "new": gained.get(i, 0), "formats": self._formats_of(i, legal)}
                 for i, qty in library.counts.items() if i in self.db.cards]
 

@@ -155,3 +155,5 @@ button:disabled { opacity: .4; cursor: default; }
 p.advice { padding-top: 12px; }
 .advice li { margin: 4px 0; }
 .paste + .paste { margin-top: 12px; }
+.art.failed { animation: none; }
+.bar label { align-self: center; }

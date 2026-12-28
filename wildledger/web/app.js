@@ -89,7 +89,7 @@ function showImage(box) {
   image.addEventListener("error", () => {
     sources.shift();
     if (sources.length) queue.push(() => { image.src = sources[0]; });
-    else image.remove();
+    else { image.remove(); box.classList.add("failed"); }
   });
   image.src = sources[0];
   box.append(image);
@@ -317,7 +317,10 @@ function legality(illegal) {
   if (!rows.length) return "";
   return el("ul", { class: "formats" }, rows.map(([format, cards]) => el("li", { class: cards.length ? "muted" : "" },
     el("strong", {}, FORMATS[format]), " ",
-    cards.length ? `${t("notLegal")}: ${cards.slice(0, 4).join(", ")}${cards.length > 4 ? ` +${cards.length - 4}` : ""}` : `✓ ${t("legal")}`)));
+    !cards.length ? `✓ ${t("legal")}` : [`${t("notLegal")}: ${cards.slice(0, 4).join(", ")}`,
+      cards.length > 4 ? el("button", { class: "link", onclick: e => {
+        e.target.replaceWith(`, ${cards.slice(4).join(", ")}`);
+      } }, ` +${cards.length - 4}`) : ""])));
 }
 
 function verdict(wildcards) {
@@ -402,7 +405,7 @@ function deckRow(deck) {
     body);
   row.addEventListener("toggle", () => {
     if (!row.open || body.childElementCount) return;
-    body.append(verdict(deck.missing.wildcards), el("p", {}, copyButton(t("copyList"), deck.list)), legality(deck.illegal), deckStats(deck), sampleHand(deck));
+    body.append(deck.missing.cards.length ? verdict(deck.missing.wildcards) : "", el("p", {}, copyButton(t("copyList"), deck.list)), legality(deck.illegal), deckStats(deck), sampleHand(deck));
     if (deck.missing.cards.length) body.append(el("h3", {}, t("missing")), missingTable(deck.missing));
     body.append(el("div", { class: "grid" }, deck.cards.map(c => cardTile(c, c.count, () => deck.cards.map(x => x.id)))));
   });
@@ -411,6 +414,7 @@ function deckRow(deck) {
 
 const RARE_FIRST = ["mythic", "rare", "uncommon", "common"];
 let draft = "";  // the pasted list survives a change of language or page
+let deckFilter = { text: "", incomplete: false };
 const savedLists = () => { try { return JSON.parse(localStorage.getItem("lists")) || []; } catch { return []; } };
 const storeLists = lists => localStorage.setItem("lists", JSON.stringify(lists));
 const analyze = text => api("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -523,8 +527,27 @@ async function decksPage() {
     el("summary", {}, t("paste")),
     el("label", { for: "list", class: "muted" }, t("pasteHint")), input, button, result,
     el("h3", {}, t("savedLists")), el("p", { class: "muted" }, t("savedHint")), saved.box);
+  const rows = decks.map(deck => ({ deck, row: deckRow(deck) }));
+  const none = el("p", { class: "muted", role: "status" });
+  const find = el("input", { type: "search", "aria-label": t("findDeck"), placeholder: t("findDeck") });
+  const toBuild = el("input", { type: "checkbox" });
+  find.value = deckFilter.text;
+  toBuild.checked = deckFilter.incomplete;
+  const narrow = () => {
+    deckFilter = { text: find.value, incomplete: toBuild.checked };
+    const wanted = find.value.trim().toLowerCase();
+    for (const { deck, row } of rows) {
+      row.hidden = !deck.name.toLowerCase().includes(wanted) || (toBuild.checked && !deck.missing.cards.length);
+    }
+    none.textContent = rows.some(r => !r.row.hidden) ? "" : t("noDeck");
+  };
+  find.addEventListener("input", narrow);
+  toBuild.addEventListener("change", narrow);
+  if (decks.length) narrow();
   return [paste, compareSection(decks), el("h3", {}, t("yourDecks")),
-          decks.length ? el("div", {}, decks.map(deckRow)) : el("p", {}, t("noLog"))];
+          ...(decks.length ? [el("div", { class: "bar" }, find, el("label", {}, toBuild, " ", t("onlyIncomplete"))),
+                              none, el("div", {}, rows.map(r => r.row))]
+                           : [el("p", {}, t("noLog"))])];
 }
 
 /* ---- plan several decks ---- */
