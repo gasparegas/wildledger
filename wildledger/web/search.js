@@ -16,10 +16,11 @@ function matcher(query, typeNames = {}) {
     else if (key === "o") test = c => has(c.text);
     else if (key === "r") test = c => c.rarity === (RARITY_LETTERS[value] || value);
     else if (key === "s" || key === "e") test = c => c.set.toLowerCase() === value;
+    else if (key === "f") test = c => (c.formats || []).includes(value);
     else if (key === "c") test = c => value === "c" ? !c.colors.length
       : [...value.toUpperCase()].every(x => c.colors.includes(x));
     else if (key === "mv") test = c => compare(c.cmc, operator, Number(value));
-    else if (key === "q") test = c => compare(c.count, operator, Number(value));
+    else if (key === "q") test = c => compare(c.owned, operator, Number(value));
     else {
       const text = key ? `${key}${operator}${value}` : value;
       test = c => [c.name, c.english, c.text].some(s => s.toLowerCase().includes(text));

@@ -30,6 +30,8 @@ class Card:
     abilities: tuple = ()  # text ids of the rules text, in order
     type_texts: tuple = ()  # text ids of the type and subtype
     faces: tuple = ()  # ids of the other faces
+    title_id: int = 0
+    digital_set: str = ""  # set an Arena-only printing was released with
 
 
 def name_key(name: str) -> str:
@@ -70,13 +72,13 @@ class CardDatabase:
             rows = con.execute(
                 "SELECT GrpId, TitleId, ExpansionCode, CollectorNumber, Rarity, "
                 "Colors, Types, OldSchoolManaText, IsPrimaryCard, Power, Toughness, "
-                "AbilityIds, TypeTextId, SubtypeTextId, LinkedFaceGrpIds "
+                "AbilityIds, TypeTextId, SubtypeTextId, LinkedFaceGrpIds, DigitalReleaseSet "
                 "FROM Cards WHERE IsToken = 0").fetchall()
         finally:
             con.close()
         cards = {}
         for (grp, title, code, number, rarity, colors, types, mana, primary, power,
-             toughness, abilities, type_text, subtype_text, faces) in rows:
+             toughness, abilities, type_text, subtype_text, faces, digital) in rows:
             name = english.get(title)
             if not name:
                 continue
@@ -88,7 +90,8 @@ class CardDatabase:
                 cost, cmc, bool(primary), power or "", toughness or "",
                 tuple(int(a.split(":")[1]) for a in (abilities or "").split(",") if ":" in a),
                 (type_text or 0, subtype_text or 0),
-                tuple(int(f) for f in str(faces or "").split(",") if f.isdigit()))
+                tuple(int(f) for f in str(faces or "").split(",") if f.isdigit()),
+                title, digital or "")
         return cards
 
     def names(self, lang: str, cache: bool = True) -> dict:

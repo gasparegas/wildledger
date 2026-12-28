@@ -101,3 +101,8 @@ footer { padding: 16px 24px 28px; font-size: 13px; color: var(--muted); max-widt
 
 .syntax { margin-bottom: 8px; }
 .syntax summary { cursor: pointer; color: var(--muted); }
+.new { font-size: 13px; color: #111; background: var(--rare); border-radius: 4px; padding: 0 6px; align-self: center; }
+.news { font-size: 17px; }
+.formats { list-style: none; padding: 0; margin: 10px 0; }
+.formats li { margin: 2px 0; }
+h3 .cost { display: inline-flex; margin-left: 14px; vertical-align: middle; }

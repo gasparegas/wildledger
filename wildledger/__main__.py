@@ -9,7 +9,7 @@ import webbrowser
 from . import APP_NAME, arena_log, finder, memory, paths
 from .app import App
 from .cards import CardDatabase
-from .library import save_collection
+from .library import load_collection, new_copies, save_collection
 from .server import make_server
 
 
@@ -38,9 +38,12 @@ def scan() -> int:
         return 1
     counts, matched, total = found
     target = paths.data_dir() / "collection.json"
+    before, _ = load_collection(target)
     save_collection(target, counts)
     print(f"Done: {len(counts)} different cards, {sum(counts.values())} copies "
           f"({matched}/{total} cards from your decks recognised).")
+    if before:
+        print(f"New since last time: {sum(new_copies(counts, before).values())} copies.")
     return 0
 
 

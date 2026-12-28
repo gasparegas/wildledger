@@ -18,11 +18,15 @@ search syntax (`t: o: r: c: s: mv q`).
 - Downloadable builds that need no Python.
 - Screenshots and a short demo in the README, first release.
 
-## Sprint 4: plan your wildcards
-- Legality by format, with ban lists kept as updatable data.
-- "Closest to complete" ranking of saved and pasted decks.
-- Wildcard plan across several decks.
-- Collection history: what changed since the last scan.
+## Sprint 4: plan your wildcards (done)
+Format legality from Arena's own data, saved lists ranked by cost, unopened
+pack advice, new cards since the last reading.
+
+## Sprint 5: ideas
+- Wildcard plan across several decks ("these two rares finish three lists").
+- A demo collection to try the app without scanning.
+- A shareable image of your collection progress, made locally.
+- Copy limits for Timeless restricted cards.
 
 ## Not planned
 Overlay, match tracking, draft assistant, accounts, scraping deck sites.

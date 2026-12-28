@@ -58,6 +58,16 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(result["missing"]["wildcards"], {"rare": 3})
         self.assertIn("Sangue Squisito", self.get("/export/csv?lang=it").decode("utf-8-sig"))
 
+    def test_cards_and_lists_carry_format_legality(self):
+        line = json.dumps({"Formats": [{"name": "Historic", "legalSets": ["AAA"], "bannedTitleIds": [1]}]})
+        logs = Path(tempfile.mkdtemp())
+        (logs / "Player.log").write_text(line + "\n", encoding="utf-8")
+        app = App(CardDatabase(make_database()), logs, Path(tempfile.mkdtemp()))
+        self.assertEqual(app.card(102, "en")["formats"], ["historic"])
+        self.assertEqual(app.card(101, "en")["formats"], [])
+        answer = app.analyze("2 Exquisite Blood\n1 Ajani's Pridemate", "it")
+        self.assertEqual(answer["illegal"], {"historic": ["Sangue Squisito"]})
+
     def test_card_detail(self):
         card = json.loads(self.get("/api/card/101?lang=it"))
         self.assertEqual((card["name"], card["owned"], card["cheapest"]), ("Sangue Squisito", 1, "rare"))

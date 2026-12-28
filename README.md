@@ -17,7 +17,12 @@ No account, no upload, no third-party Python packages.
   text, printings and the wildcards needed to complete four copies.
 - **Decks**: mana curve, colour sources, opening-hand odds, a sample hand, and
   "paste a list" to see what you are missing.
-- **Sets**: how much of each set you own.
+- **Formats**: which cards and lists are legal in Standard, Pioneer, Historic
+  and Timeless, using the set and ban data Arena itself received.
+- **Saved lists**: ranked by the wildcards you still need.
+- **Sets**: how much of each set you own, and which unopened packs still hold
+  the most cards you are missing.
+- **Since last time**: the cards you gained between two readings.
 - **Export**: Excel (`.xlsx`), CSV, JSON and deck-builder text.
 - **Guide**: wildcards, rarity, the Vault and formats in plain words.
 - Interface, card names and card text in English, Italian, French, German,
@@ -35,23 +40,18 @@ Python 3.9 or newer, and MTG Arena installed. In Arena turn on
 
 ```bash
 git clone https://github.com/gasparegas/wildledger.git
-cd wildledger
 ```
 
-With Arena open, read your collection. On macOS this needs `sudo`, because the
-system only lets an administrator read another program:
+Open Arena, then in the `wildledger` folder:
 
-```bash
-sudo python3 -m wildledger scan
-```
+| | macOS | Windows |
+|---|---|---|
+| Read your collection | double-click `Update collection.command` | double-click `Update collection.bat` |
+| Open the app | double-click `Wildledger.command` | double-click `Wildledger.bat` |
 
-On Windows, from a terminal: `python -m wildledger scan`.
-
-Then open the app (no `sudo`):
-
-```bash
-python3 -m wildledger
-```
+From a terminal: `sudo python3 -m wildledger scan` (Windows:
+`python -m wildledger scan`), then `python3 -m wildledger`. macOS asks for your
+password during the scan because only an administrator may read another program.
 
 The collection is recognised using the cards in your own decks, so you never
 type a card name. It takes a few minutes. Run `scan` again after opening packs.

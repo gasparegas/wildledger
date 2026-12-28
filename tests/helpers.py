@@ -25,9 +25,9 @@ def make_database(folder=None) -> Path:
     con = sqlite3.connect(path)
     con.execute("CREATE TABLE Cards (GrpId, TitleId, ExpansionCode, CollectorNumber, Rarity, "
                 "Colors, Types, OldSchoolManaText, IsPrimaryCard, Power, Toughness, AbilityIds, "
-                "TypeTextId, SubtypeTextId, LinkedFaceGrpIds, IsToken DEFAULT 0)")
+                "TypeTextId, SubtypeTextId, LinkedFaceGrpIds, IsToken DEFAULT 0, DigitalReleaseSet DEFAULT '')")
     extra = {101: ("", "", "9:5", 6, 0, ""), 102: ("2", "2", "8:7", 6, 0, "")}
-    con.executemany("INSERT INTO Cards VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)",
+    con.executemany("INSERT INTO Cards VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,'')",
                     [row + extra.get(row[0], ("", "", "", 0, 0, "")) for row in CARDS])
     con.execute("CREATE TABLE Enums (Type, Value, LocId)")
     con.executemany("INSERT INTO Enums VALUES (?,?,?)",

@@ -56,4 +56,6 @@ def read_account(folder: Path) -> dict:
         "gold": inventory.get("Gold", 0),
         "gems": inventory.get("Gems", 0),
         "decks": decks,
+        "packs": {b["SetCode"]: b.get("Count", 0) for b in inventory.get("Boosters", [])
+                  if b.get("SetCode") and b.get("Count")},
     }

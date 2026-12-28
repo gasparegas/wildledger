@@ -5,7 +5,8 @@ from pathlib import Path
 
 from . import arena_log, export, paths
 from .cards import LANGS, CardDatabase, name_key
-from .library import Library, load_collection
+from .formats import legal_names, read_formats
+from .library import Library, load_collection, new_copies, previous_path
 
 PROJECT = Path(__file__).resolve().parent.parent
 
@@ -19,14 +20,20 @@ def scan_command() -> str:
 BASIC_TYPES = {"plains": "W", "island": "U", "swamp": "B", "mountain": "R", "forest": "G"}
 
 
-def mana_from(name: str, rules: str) -> str:
-    """Colours a land can produce, read from its English rules text."""
-    found = {BASIC_TYPES[name.casefold()]} if name.casefold() in BASIC_TYPES else set()
+def mana_from(name: str, rules: str, type_line: str = "") -> str:
+    """Colours a land can produce or fetch, from its English name, types and text."""
+    words = f"{name} {type_line}".casefold().split()
+    found = {color for basic, color in BASIC_TYPES.items() if basic in words}
     for line in rules.splitlines():
         if "Add " in line:
             after = line.split("Add ", 1)[1]
-            found.update("WUBRG" if "any color" in after or "any one color" in after
-                         else (c for c in "WUBRG" if "{%s}" % c in after))
+            any_color = any(p in after for p in ("any color", "any one color", "chosen color"))
+            found.update("WUBRG" if any_color else (c for c in "WUBRG" if "{%s}" % c in after))
+        if "Search your library for" in line:
+            after = line.split("Search your library for", 1)[1].split(" card", 1)[0].casefold()
+            found.update(c for basic, c in BASIC_TYPES.items() if basic in after)
+            if after.strip().endswith("basic land"):
+                found.update("WUBRG")
     return "".join(c for c in "WUBRG" if c in found)
 
 
@@ -66,14 +73,43 @@ class App:
                       "count": library.counts.get(c.id, 0)}
                      for c in library.printings.get(name_key(card.name), []) if c.primary]
         cheapest = library.cheapest(name_key(card.name))
-        return {**self._describe(card_id, lang), "faces": faces,
+        return {**self._describe(card_id, lang), "faces": faces, "formats": self._formats_of(card_id),
                 "owned": library.owned[name_key(card.name)],
                 "cheapest": cheapest.rarity if cheapest else "",
                 "printings": sorted(printings, key=lambda p: (-p["count"], p["set"]))}
 
+    def legality(self) -> dict:
+        """Format id -> legal name keys. Read again only when the log changes."""
+        stamp = tuple((self.logs / n).stat().st_mtime if (self.logs / n).exists() else 0
+                      for n in arena_log.LOG_NAMES)
+        if getattr(self, "_legal_stamp", None) != stamp:
+            rules = read_formats(self.logs, self.data / "formats.json")
+            self._legal, self._legal_stamp = legal_names(self.db.cards, rules), stamp
+        return self._legal
+
+    def _formats_of(self, card_id: int) -> list:
+        key = name_key(self.db.cards[card_id].name)
+        return [f for f, names in self.legality().items() if key in names]
+
+    def _deck_legality(self, wanted: dict, library: Library, lang: str) -> dict:
+        """Format id -> names of the cards that keep this list out of it."""
+        result = {}
+        for fmt, names in self.legality().items():
+            out = []
+            for key in wanted:
+                card = library.cheapest(key)
+                if card and key not in names:
+                    out.append(self._describe(card.id, lang)["name"])
+            result[fmt] = sorted(out)
+        return result
+
     def _library(self):
         counts, updated = load_collection(self.data / "collection.json")
         return Library(self.db.cards, counts), updated
+
+    def _gained(self, counts: dict) -> dict:
+        previous, _ = load_collection(previous_path(self.data / "collection.json"))
+        return new_copies(counts, previous)
 
     def _describe(self, card_id: int, lang: str) -> dict:
         card = self.db.cards[card_id]
@@ -94,14 +130,18 @@ class App:
         account = arena_log.read_account(self.logs)
         return {"updated": updated, "unique": len(library.owned),
                 "total": sum(library.owned.values()), "log_found": account["found"],
-                "wildcards": account["wildcards"], "gold": account["gold"],
+                "new": sum(self._gained(library.counts).values()),
+                "wildcards": account["wildcards"], "gold": account["gold"], "packs": account["packs"],
                 "gems": account["gems"], "scan_command": scan_command(),
                 "languages": list(LANGS)}
 
     def collection(self, lang: str) -> list:
         library, _ = self._library()
         rules = self.rules(lang)
-        return [{**self._describe(i, lang), "count": qty, "text": rules.get(i, "")}
+        gained = self._gained(library.counts)
+        return [{**self._describe(i, lang), "count": qty,
+                 "owned": library.owned[name_key(self.db.cards[i].name)], "text": rules.get(i, ""),
+                 "new": gained.get(i, 0), "formats": self._formats_of(i)}
                 for i, qty in library.counts.items() if i in self.db.cards]
 
     def decks(self, lang: str) -> list:
@@ -109,7 +149,9 @@ class App:
         result = []
         for deck in arena_log.read_account(self.logs)["decks"]:
             main = deck["zones"].get("MainDeck", {})
-            missing = self._with_names(library.missing(library.wanted_from_zones(deck["zones"])), lang)
+            wanted = library.wanted_from_zones(deck["zones"])
+            illegal = self._deck_legality(wanted, library, lang)
+            missing = self._with_names(library.missing(wanted), lang)
             colors = sorted({c for i in main if i in self.db.cards
                              for c in self.db.cards[i].colors}, key="WUBRG".index)
             english = self.rules("en")
@@ -120,21 +162,44 @@ class App:
                 card = self.db.cards[i]
                 faces = [self.db.cards[f] for f in card.faces if f in self.db.cards]
                 land_face = "land" not in card.types and any("land" in f.types for f in faces)
-                makes = "".join(mana_from(c.name, english.get(c.id, ""))
-                                for c in [card, *faces] if "land" in c.types)
+                lands = [c for c in [card, *faces] if "land" in c.types]
+                types = self.db.texts([t for c in lands for t in c.type_texts], "en")
+                makes = "".join(mana_from(c.name, english.get(c.id, ""),
+                                          " ".join(types.get(t, "") for t in c.type_texts))
+                                for c in lands)
                 cards.append({**self._describe(i, lang), "count": q, "land_face": land_face,
                               "produces": "".join(c for c in "WUBRG" if c in makes),
                               "owned": library.owned[name_key(card.name)]})
             result.append({"name": deck["name"], "format": deck["format"], "played": deck["played"],
-                           "size": sum(main.values()), "colors": colors, "missing": missing,
+                           "size": sum(main.values()), "colors": colors, "missing": missing, "illegal": illegal,
+                           "list": self._as_text(deck["zones"]),
                            "cards": sorted(cards, key=lambda c: ("land" in c["types"], c["cmc"], c["name"]))})
         return sorted(result, key=lambda d: d["played"], reverse=True)
 
+    def _as_text(self, zones: dict) -> str:
+        """The deck in Arena's import format, with every zone."""
+        blocks = []
+        for zone, header in (("CommandZone", "Commander"), ("Companions", "Companion"),
+                             ("MainDeck", "Deck"), ("Sideboard", "Sideboard")):
+            lines = [f"{qty} {card.name.split(' //')[0]} ({card.set}) {card.number}"
+                     for i, qty in zones.get(zone, {}).items() if (card := self.db.cards.get(i))]
+            if lines:
+                blocks.append("\n".join([header, *lines]))
+        return "\n\n".join(blocks) + "\n"
+
     def analyze(self, text: str, lang: str) -> dict:
         library, _ = self._library()
-        local = {} if lang == "en" else self.localized(lang)
-        wanted, unknown = library.parse_decklist(text, local)
+        # A list may be written in another language than the interface.
+        tables = [self.localized(lang)]
+        wanted, unknown = library.parse_decklist(text, *tables)
+        for other in LANGS:
+            if not unknown:
+                break
+            if other not in ("en", lang):
+                tables.append(self.localized(other))
+                wanted, unknown = library.parse_decklist(text, *tables)
         return {"total": sum(wanted.values()), "unknown": unknown,
+                "illegal": self._deck_legality(wanted, library, lang),
                 "missing": self._with_names(library.missing(wanted), lang)}
 
     def terms(self, lang: str) -> dict:

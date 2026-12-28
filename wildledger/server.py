@@ -12,7 +12,7 @@ STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
           "/i18n.js": ("i18n.js", "text/javascript; charset=utf-8"),
           "/search.js": ("search.js", "text/javascript; charset=utf-8"),
           "/style.css": ("style.css", "text/css; charset=utf-8")}
-MAX_BODY = 100_000
+MAX_BODY = 500_000  # a whole collection pasted as a list fits
 CSP = ("default-src 'self'; img-src 'self' https://api.scryfall.com https://cards.scryfall.io; "
        "connect-src 'self' https://api.scryfall.com; frame-ancestors 'none'")
 

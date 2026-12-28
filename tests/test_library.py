@@ -8,7 +8,8 @@ from tests.helpers import make_database
 from wildledger import export
 from wildledger.app import mana_from
 from wildledger.cards import CardDatabase, name_key, parse_cost
-from wildledger.library import Library, load_collection, save_collection
+from wildledger.library import (Library, load_collection, new_copies, previous_path,
+                                save_collection)
 
 
 class CardsTest(unittest.TestCase):
@@ -32,11 +33,23 @@ class TextTest(unittest.TestCase):
         self.assertEqual((terms["colors"]["B"], terms["types"]["enchantment"]), ("Nero", "Incantesimo"))
 
 
+class PastedListTest(unittest.TestCase):
+    def test_arena_header_marks_and_huge_counts(self):
+        library = Library(CardDatabase(make_database()).cards, {})
+        wanted, unknown = library.parse_decklist(
+            "About\nName My deck\n\nDeck\n4 Ajani\u2019s Pridemate *F*\n4x Swamp [AAA]\n" + "9" * 5000 + " Exquisite Blood")
+        self.assertEqual(unknown, [])
+        self.assertEqual(wanted, {"ajani's pridemate": 4, "swamp": 4, "exquisite blood": 999})
+
+
 class ManaTest(unittest.TestCase):
     def test_colors_a_land_produces(self):
         self.assertEqual(mana_from("Swamp", ""), "B")
         self.assertEqual(mana_from("Triome", "{T}: Add {B}.\n{T}: Add {G} or {W}."), "WBG")
         self.assertEqual(mana_from("Plaza", "{T}: Add one mana of any color."), "WUBRG")
+        self.assertEqual(mana_from("Snow-Covered Swamp", "", "Basic Snow Land Swamp"), "B")
+        self.assertEqual(mana_from("Mesa", "Search your library for a Mountain or Plains card."), "WR")
+        self.assertEqual(mana_from("Passage", "Search your library for a basic land card."), "WUBRG")
         self.assertEqual(mana_from("Spell", "Destroy target {B} permanent."), "")
 
 
@@ -69,6 +82,17 @@ class LibraryTest(unittest.TestCase):
         counts, updated = load_collection(path)
         self.assertEqual(counts, {101: 4})
         self.assertGreater(updated, 0)
+
+
+class HistoryTest(unittest.TestCase):
+    def test_new_copies_since_the_last_different_scan(self):
+        path = Path(tempfile.mkdtemp()) / "collection.json"
+        save_collection(path, {101: 1})
+        save_collection(path, {101: 3, 102: 1})
+        save_collection(path, {101: 3, 102: 1})  # nothing changed: keep the older one
+        previous, _ = load_collection(previous_path(path))
+        self.assertEqual(new_copies(load_collection(path)[0], previous), {101: 2, 102: 1})
+        self.assertEqual(new_copies({101: 1}, {}), {})
 
 
 class ExportTest(unittest.TestCase):

@@ -105,10 +105,11 @@ function ownership(owned) {
 }
 
 function cardTile(card, inDeck) {
-  const owned = inDeck ? card.owned : card.count;
+  const owned = card.owned;
   return el("button", { class: `tile ${card.rarity}`, onclick: () => openCard(card.id) },
     art(card), hidden(card.name),
     inDeck ? el("span", { class: "indeck" }, t("inDeck", { n: inDeck })) : "",
+    !inDeck && card.new ? el("span", { class: "new" }, t("newCopies", { n: card.new })) : "",
     ownership(owned));
 }
 
@@ -134,7 +135,7 @@ const heading = (label, numeric) => el("th", { scope: "col", class: numeric ? "n
 function updateHelp(open) {
   return el("details", { class: "update", open },
     el("summary", {}, t("howUpdate")),
-    el("p", {}, t("empty")), el("p", {}, el("code", {}, summary.scan_command)),
+    el("p", {}, t(summary.updated ? "rescan" : "empty")), el("p", {}, el("code", {}, summary.scan_command)),
     copyButton(t("copy"), summary.scan_command), el("p", { class: "muted" }, t("updateWhy")));
 }
 function status() {
@@ -161,6 +162,7 @@ async function openCard(id) {
           face.rules.map(line => el("p", { class: "rules" }, line)))),
         lang !== "en" && card.english !== card.name ? el("p", { class: "muted", lang: "en" }, card.english) : "",
         el("p", {}, el("span", { class: `gem ${card.rarity}` }, t(card.rarity)), " · ", t("youOwn", { n: card.owned })),
+        card.formats.length ? el("p", {}, `${t("legalIn")}: ${card.formats.map(f => FORMATS[f]).join(", ")}`) : "",
         short && card.cheapest && card.cheapest !== "basic"
           ? el("p", {}, t("toPlayset", { n: short, r: t(card.cheapest) })) : "",
         el("h3", {}, t("printings")),
@@ -173,8 +175,9 @@ async function openCard(id) {
 }
 
 /* ---- collection ---- */
-const emptyFilters = () => ({ text: "", colors: [], set: "", rarity: "", type: "", value: "", copies: "", sort: "name" });
+const emptyFilters = () => ({ text: "", colors: [], set: "", rarity: "", type: "", value: "", copies: "", format: "", sort: "name" });
 let filters = emptyFilters();
+const FORMATS = { standard: "Standard", pioneer: "Pioneer", historic: "Historic", timeless: "Timeless" };
 
 async function collectionPage() {
   const cards = await load("cards");
@@ -189,10 +192,10 @@ async function collectionPage() {
     list = cards.filter(c =>
       matches(c) &&
       (!wanted.length || wanted.some(w => w === "C" ? !c.colors.length : w === "M" ? c.colors.length > 1 : c.colors.includes(w))) &&
-      (!filters.set || c.set === filters.set) && (!filters.rarity || c.rarity === filters.rarity) &&
+      (!filters.set || c.set === filters.set) && (!filters.format || c.formats.includes(filters.format)) && (!filters.rarity || c.rarity === filters.rarity) &&
       (!filters.type || c.types.includes(filters.type)) &&
       (filters.value === "" || (filters.value === "7" ? c.cmc >= 7 : c.cmc === Number(filters.value))) &&
-      (!filters.copies || (filters.copies === "full") === (c.count >= 4)));
+      (!filters.copies || (filters.copies === "new" ? c.new > 0 : (filters.copies === "full") === (c.owned >= 4))));
     const byName = (a, b) => a.name.localeCompare(b.name, lang);
     list.sort({ name: byName, cost: (a, b) => a.cmc - b.cmc || byName(a, b),
                 rarity: (a, b) => RARITY.indexOf(b.rarity) - RARITY.indexOf(a.rarity) || byName(a, b) }[filters.sort]);
@@ -222,18 +225,31 @@ async function collectionPage() {
     select(t("allTypes"), [["", t("allTypes")], ...TYPES.map(k => [k, terms.types[k]])], filters.type, set("type")),
     select(t("manaValue"), [["", t("allCosts")], ...[0, 1, 2, 3, 4, 5, 6, 7].map(n => [String(n), `${t("manaValue")} ${n === 7 ? "7+" : n}`])], filters.value, set("value")),
     select(t("rarity"), [["", t("allRarities")], ...RARITY.slice(1).map(r => [r, t(r)])], filters.rarity, set("rarity")),
+    select(t("gFormatsT"), [["", t("allFormats")], ...Object.entries(FORMATS)], filters.format, set("format")),
     select(t("set"), [["", t("allSets")], ...sets.map(s => [s, `${setName(s)} (${s})`])], filters.set, set("set")),
-    select(t("have"), [["", t("allCopies")], ["full", t("playset")], ["less", t("incomplete")]], filters.copies, set("copies")),
+    select(t("have"), [["", t("allCopies")], ["full", t("playset")], ["less", t("incomplete")],
+      ...(summary.new ? [["new", t("onlyNew")]] : [])], filters.copies, set("copies")),
     select(t("byName"), [["name", t("byName")], ["cost", t("byCost")], ["rarity", t("byRarity")]], filters.sort, set("sort")),
     el("button", { onclick: () => { filters = emptyFilters(); render(); } }, t("reset")));
   refresh();
+  const news = summary.new ? el("p", { class: "news" }, t("newSince", { n: summary.new }), " ",
+    el("button", { onclick: () => { filters = { ...emptyFilters(), copies: "new" }; render(); } }, t("onlyNew"))) : "";
   const help = el("details", { class: "syntax" }, el("summary", {}, t("syntax")),
-    el("p", {}, el("code", {}, "t:creature  o:draw  r:rare  c:wu  s:fdn  mv<=2  q<4  -t:land")),
+    el("p", {}, el("code", {}, "t:creature  o:draw  r:rare  c:wu  s:fdn  f:historic  mv<=2  q<4  -t:land")),
     el("p", { class: "muted" }, t("syntaxNote")));
-  return [status(), bar, help, count, grid, more];
+  return [status(), news, bar, help, count, grid, more];
 }
 
 /* ---- decks ---- */
+// One line per format: allowed, or which cards stand in the way.
+function legality(illegal) {
+  const rows = Object.entries(illegal);
+  if (!rows.length) return "";
+  return el("ul", { class: "formats" }, rows.map(([format, cards]) => el("li", { class: cards.length ? "muted" : "" },
+    el("strong", {}, FORMATS[format]), " ",
+    cards.length ? `${t("notLegal")}: ${cards.slice(0, 4).join(", ")}${cards.length > 4 ? ` +${cards.length - 4}` : ""}` : `✓ ${t("legal")}`)));
+}
+
 function missingTable(missing) {
   if (!missing.cards.length) return el("p", {}, t("complete"));
   return table(
@@ -307,34 +323,73 @@ function deckRow(deck) {
     body);
   row.addEventListener("toggle", () => {
     if (!row.open || body.childElementCount) return;
-    const list = "Deck\n" + deck.cards.map(c => `${c.count} ${c.english.split(" //")[0]} (${c.set}) ${c.number}`).join("\n");
-    body.append(el("p", {}, copyButton(t("copyList"), list)), deckStats(deck), sampleHand(deck));
+    body.append(el("p", {}, copyButton(t("copyList"), deck.list)), legality(deck.illegal), deckStats(deck), sampleHand(deck));
     if (deck.missing.cards.length) body.append(el("h3", {}, t("missing")), missingTable(deck.missing));
     body.append(el("div", { class: "grid" }, deck.cards.map(c => cardTile(c, c.count))));
   });
   return row;
 }
 
+const RARE_FIRST = ["mythic", "rare", "uncommon", "common"];
+let draft = "";  // the pasted list survives a change of language or page
+const savedLists = () => { try { return JSON.parse(localStorage.getItem("lists")) || []; } catch { return []; } };
+const storeLists = lists => localStorage.setItem("lists", JSON.stringify(lists));
+const analyze = text => api("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" },
+                                             body: JSON.stringify({ text }) });
+// Fewer rare and mythic wildcards first: they are the hardest to get.
+const price = w => RARE_FIRST.reduce((sum, r, i) => sum + (w[r] || 0) * [1000000, 10000, 100, 1][i], 0);
+
+function savedSection(input) {
+  const box = el("div", { "aria-live": "polite" });
+  async function draw() {
+    const lists = savedLists();
+    if (!lists.length) return box.replaceChildren(el("p", { class: "muted" }, t("noSaved")));
+    const rows = await Promise.all(lists.map(async list => ({ ...list, answer: await analyze(list.text) })));
+    rows.sort((a, b) => price(a.answer.missing.wildcards) - price(b.answer.missing.wildcards));
+    box.replaceChildren(table(
+      el("thead", {}, el("tr", {}, heading(t("listName")), heading(t("cards"), true), heading(t("need")), el("td"))),
+      el("tbody", {}, rows.map(row => el("tr", {},
+        el("th", { scope: "row" }, el("button", { class: "link", onclick: () => { input.value = draft = row.text; input.focus(); } }, row.name)),
+        el("td", { class: "num" }, String(row.answer.total)),
+        el("td", {}, row.answer.missing.cards.length ? costs(row.answer.missing.wildcards) : t("complete")),
+        el("td", {}, el("button", { "aria-label": `${t("remove")} ${row.name}`, onclick: () => {
+          storeLists(savedLists().filter(l => l.name !== row.name)); draw();
+        } }, t("remove"))))))));
+  }
+  draw().catch(() => box.replaceChildren(el("p", { role: "alert" }, t("failed"))));
+  return { box, draw };
+}
+
 async function decksPage() {
   const decks = await load("decks");
   const result = el("div", { "aria-live": "polite" });
   const input = el("textarea", { id: "list", placeholder: "4 Exquisite Blood\n4 Vito, Thorn of the Dusk Rose" });
+  input.value = draft;
+  input.addEventListener("input", () => { draft = input.value; });
   const button = el("button", { onclick: async () => {
     if (!input.value.trim()) return result.replaceChildren(el("p", { role: "alert" }, t("needInput")));
     button.disabled = true;
     try {
-      const answer = await api("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" },
-                                                 body: JSON.stringify({ text: input.value }) });
+      const text = input.value;
+      const answer = await analyze(text);
+      const name = el("input", { type: "text", "aria-label": t("listName"), placeholder: t("listName"), maxlength: "60" });
+      const save = el("button", { onclick: () => {
+        const label = name.value.trim() || `${t("card")} ${savedLists().length + 1}`;
+        storeLists([...savedLists().filter(l => l.name !== label), { name: label, text }]);
+        saved.draw();
+      } }, t("saveList"));
       result.replaceChildren(
         el("h3", {}, `${answer.total} ${t("cards")} `, costs(answer.missing.wildcards)),
-        missingTable(answer.missing),
+        el("div", { class: "bar" }, name, save), legality(answer.illegal), missingTable(answer.missing),
         answer.unknown.length ? el("p", {}, `${t("unknown")} ${answer.unknown.join("; ")}`) : "");
     } catch { result.replaceChildren(el("p", { role: "alert" }, t("failed"))); }
     button.disabled = false;
   } }, t("check"));
+  const saved = savedSection(input);
   return [el("h3", {}, t("yourDecks")),
           decks.length ? el("div", {}, decks.map(deckRow)) : el("p", {}, t("noLog")),
-          el("h3", {}, t("paste")), el("label", { for: "list", class: "muted" }, t("pasteHint")), input, button, result];
+          el("h3", {}, t("paste")), el("label", { for: "list", class: "muted" }, t("pasteHint")), input, button, result,
+          el("h3", {}, t("savedLists")), el("p", { class: "muted" }, t("savedHint")), saved.box];
 }
 
 /* ---- sets, export, guide ---- */
@@ -347,7 +402,21 @@ function meter(share) {
 
 async function setsPage() {
   const sets = await load("sets");
-  return [status(), el("p", { class: "muted" }, t("completion")),
+  // Unopened packs, the set with most rares still to find first.
+  const packs = Object.entries(summary.packs)
+    .map(([code, n]) => ({ code, n, row: sets.find(s => s.set === code) })).filter(p => p.row)
+    .map(p => {
+      const left = r => p.row.rarities[r] ? p.row.rarities[r][1] - p.row.rarities[r][0] : 0;
+      return { ...p, rare: left("rare"), mythic: left("mythic") };
+    }).sort((a, b) => b.rare + b.mythic - a.rare - a.mythic);
+  const advice = packs.length ? [el("h3", {}, t("yourPacks")), el("p", { class: "muted" }, t("packsHint")),
+    table(el("thead", {}, el("tr", {}, heading(t("set")), heading(t("packs"), true),
+        heading(`${t("rare")}: ${t("toFind")}`, true), heading(`${t("mythic")}: ${t("toFind")}`, true))),
+      el("tbody", {}, packs.map(p => el("tr", {}, el("th", { scope: "row" }, `${setName(p.code)} (${p.code})`),
+        el("td", { class: "num" }, String(p.n)), el("td", { class: "num" }, String(p.rare)),
+        el("td", { class: "num" }, String(p.mythic)))))),
+    el("h3", {}, t("sets"))] : [];
+  return [status(), ...advice, el("p", { class: "muted" }, t("completion")),
     table(
       el("thead", {}, el("tr", {}, heading(t("set")), el("td"),
         RARITY.slice(1).map(r => heading(el("span", { class: `gem ${r}` }, t(r)), true)), heading("%", true))),
