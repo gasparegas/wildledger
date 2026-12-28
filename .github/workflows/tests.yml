@@ -12,6 +12,8 @@ jobs:
         exclude:
           - os: macos-latest
             python: "3.9"
+          - os: ubuntu-latest  # no 3.9 build for the current image
+            python: "3.9"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
