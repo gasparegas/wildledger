@@ -1,4 +1,5 @@
 """A small web server that only this computer can reach."""
+import gzip
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -23,6 +24,10 @@ def make_server(app, port: int) -> ThreadingHTTPServer:
             pass
 
         def _send(self, status, content_type, body, extra=None):
+            # A whole collection is megabytes of text that compresses very well.
+            if len(body) > 4096 and "gzip" in self.headers.get("Accept-Encoding", ""):
+                body = gzip.compress(body, 5)
+                extra = {**(extra or {}), "Content-Encoding": "gzip"}
             self.send_response(status)
             headers = {"Content-Type": content_type, "Content-Length": str(len(body)),
                        "Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff",

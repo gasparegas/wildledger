@@ -36,6 +36,8 @@ No account, no upload, no third-party Python packages.
 - **Guide**: wildcards, rarity, the Vault and formats in plain words.
 - Interface, card names and card text in English, Italian, French, German,
   Spanish, Portuguese, Japanese and Korean.
+- Move between cards with the arrow keys, press / to search; the page tells
+  you when a new scan is ready.
 - Usable with a keyboard and a screen reader; nothing is shown by colour alone.
 
 See [the roadmap](docs/roadmap.md) for what comes next.

@@ -1,6 +1,7 @@
 """The data behind every page, gathered from the database, the log and the scan."""
 import shlex
 import sys
+import time
 from pathlib import Path
 
 from . import arena_log, export, paths
@@ -73,24 +74,52 @@ class App:
                       "count": library.counts.get(c.id, 0)}
                      for c in library.printings.get(name_key(card.name), []) if c.primary]
         cheapest = library.cheapest(name_key(card.name))
-        return {**self._describe(card_id, lang), "faces": faces, "formats": self._formats_of(card_id),
+        return {**self._describe(card_id, lang), "faces": faces, "formats": self._formats_of(card_id, self.legality()),
                 "owned": library.owned[name_key(card.name)],
                 "cheapest": cheapest.rarity if cheapest else "",
                 "printings": sorted(printings, key=lambda p: (-p["count"], p["set"]))}
 
+    def _log_stamp(self) -> tuple:
+        stamp = []
+        for name in arena_log.LOG_NAMES:
+            path = self.logs / name
+            stat = path.stat() if path.exists() else None
+            stamp.append((stat.st_mtime_ns, stat.st_size) if stat else None)
+        return tuple(stamp)
+
+    def account(self) -> dict:
+        """What the log says, parsed again only when the log changes."""
+        stamp = self._log_stamp()
+        if getattr(self, "_account_stamp", None) != stamp:
+            self._account, self._account_stamp = arena_log.read_account(self.logs), stamp
+        return self._account
+
     def legality(self) -> dict:
-        """Format id -> legal name keys. Read again only when the log changes."""
-        stamp = tuple((self.logs / n).stat().st_mtime if (self.logs / n).exists() else 0
-                      for n in arena_log.LOG_NAMES)
-        if getattr(self, "_legal_stamp", None) != stamp:
+        """Format id -> legal name keys.
+
+        Arena writes to its log all the time, so look for new format rules at
+        most once a minute and rebuild only if they differ.
+        """
+        now = time.monotonic()
+        if getattr(self, "_legal_until", 0) < now:
             rules = read_formats(self.logs, self.data / "formats.json")
-            self._legal, self._legal_stamp = legal_names(self.db.cards, rules), stamp
-            self._limits = copy_limits(self.db.cards, rules)
+            if getattr(self, "_format_rules", None) != rules:
+                self._legal = legal_names(self.db.cards, rules)
+                self._limits = copy_limits(self.db.cards, rules)
+                self._format_rules = rules
+            self._legal_until = now + 60
         return self._legal
 
-    def _formats_of(self, card_id: int) -> list:
+    def _formats_of(self, card_id: int, legal: dict) -> list:
         key = name_key(self.db.cards[card_id].name)
-        return [f for f, names in self.legality().items() if key in names]
+        return [f for f, names in legal.items() if key in names]
+
+    def type_line(self, card) -> str:
+        """English types of a card, loaded once for every card."""
+        if getattr(self, "_type_lines", None) is None:
+            self._type_lines = self.db.texts(
+                [t for c in self.db.cards.values() for t in c.type_texts], "en")
+        return " ".join(self._type_lines.get(t, "") for t in card.type_texts)
 
     def _deck_legality(self, wanted: dict, library: Library, lang: str) -> dict:
         """Format id -> names of the cards that keep this list out of it."""
@@ -133,7 +162,7 @@ class App:
 
     def summary(self) -> dict:
         library, updated = self._library()
-        account = arena_log.read_account(self.logs)
+        account = self.account()
         return {"updated": updated, "unique": len(library.owned),
                 "total": sum(library.owned.values()), "log_found": account["found"],
                 "new": sum(self._gained(library.counts).values()),
@@ -145,15 +174,16 @@ class App:
         library, _ = self._library()
         rules = self.rules(lang)
         gained = self._gained(library.counts)
+        legal = self.legality()
         return [{**self._describe(i, lang), "count": qty,
                  "owned": library.owned[name_key(self.db.cards[i].name)], "text": rules.get(i, ""),
-                 "new": gained.get(i, 0), "formats": self._formats_of(i)}
+                 "new": gained.get(i, 0), "formats": self._formats_of(i, legal)}
                 for i, qty in library.counts.items() if i in self.db.cards]
 
     def decks(self, lang: str) -> list:
         library, _ = self._library()
         result = []
-        for deck in arena_log.read_account(self.logs)["decks"]:
+        for deck in self.account()["decks"]:
             main = deck["zones"].get("MainDeck", {})
             wanted = library.wanted_from_zones(deck["zones"])
             illegal = self._deck_legality(wanted, library, lang)
@@ -169,9 +199,7 @@ class App:
                 faces = [self.db.cards[f] for f in card.faces if f in self.db.cards]
                 land_face = "land" not in card.types and any("land" in f.types for f in faces)
                 lands = [c for c in [card, *faces] if "land" in c.types]
-                types = self.db.texts([t for c in lands for t in c.type_texts], "en")
-                makes = "".join(mana_from(c.name, english.get(c.id, ""),
-                                          " ".join(types.get(t, "") for t in c.type_texts))
+                makes = "".join(mana_from(c.name, english.get(c.id, ""), self.type_line(c))
                                 for c in lands)
                 cards.append({**self._describe(i, lang), "count": q, "land_face": land_face,
                               "produces": "".join(c for c in "WUBRG" if c in makes),
@@ -215,7 +243,7 @@ class App:
                 wanted, lost = self._parse(library, str(item.get("text", "")), lang)
                 targets.append((name, wanted))
                 unknown += [f"{name}: {line}" for line in lost]
-        wildcards = arena_log.read_account(self.logs)["wildcards"]
+        wildcards = self.account()["wildcards"]
         result = library.plan(targets, wildcards)
         result["combined"] = self._with_names(result["combined"], lang)
         for row in result["combined"]["cards"]:

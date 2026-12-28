@@ -46,6 +46,21 @@ async function loadSetNames() {
   } catch { /* offline: set codes are shown instead */ }
 }
 
+/* ---- short messages ---- */
+const toasts = document.getElementById("toasts");
+function toast(message, action, run) {
+  const node = el("div", { class: "toast" }, el("span", {}, message));
+  const close = () => node.remove();
+  if (action) node.append(el("button", { onclick: () => { close(); run(); } }, action));
+  // An open dialog covers the page, so the message has to live inside it.
+  const host = dialog.open ? dialog : document.body;
+  if (toasts.parentElement !== host) host.append(toasts);
+  toasts.append(node);
+  while (toasts.childElementCount > 3) toasts.firstElementChild.remove();
+  // Anything you can act on stays long enough to be reached.
+  setTimeout(close, action ? 12000 : 3500);
+}
+
 /* ---- card images ---- */
 // Scryfall asks clients to stay under 10 requests a second.
 const queue = [];
@@ -104,9 +119,9 @@ function ownership(owned) {
     el("span", { class: "tally" }, owned > 4 ? `×${owned}` : `${owned}/4`), hidden(t("ownedOf", { n: owned })));
 }
 
-function cardTile(card, inDeck) {
+function cardTile(card, inDeck, around = () => [card.id]) {
   const owned = card.owned;
-  return el("button", { class: `tile ${card.rarity}`, onclick: () => openCard(card.id) },
+  return el("button", { class: `tile ${card.rarity}`, onclick: () => openCard(card.id, around()) },
     art(card), hidden(card.name),
     inDeck ? el("span", { class: "indeck" }, t("inDeck", { n: inDeck })) : "",
     !inDeck && card.new ? el("span", { class: "new" }, t("newCopies", { n: card.new })) : "",
@@ -120,12 +135,24 @@ function select(label, options, value, onchange) {
   return node;
 }
 
-function copyButton(label, text) {
-  const button = el("button", { onclick: async () => {
+// Some browsers refuse the clipboard API: fall back to copying a selection.
+async function copy(text) {
+  try {
     await navigator.clipboard.writeText(text);
-    button.textContent = t("copied");
-  } }, label);
-  return button;
+    return true;
+  } catch {
+    const box = el("textarea", { class: "sr", readonly: true });
+    box.value = text;
+    (dialog.open ? dialog : document.body).append(box);
+    box.select();
+    const done = document.execCommand("copy");
+    box.remove();
+    return done;
+  }
+}
+
+function copyButton(label, text) {
+  return el("button", { onclick: async () => toast(t(await copy(text) ? "copied" : "copyFailed")) }, label);
 }
 
 // Wide tables scroll inside their own box instead of stretching the page.
@@ -147,13 +174,35 @@ function status() {
 /* ---- card dialog ---- */
 const dialog = document.getElementById("card");
 dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+dialog.addEventListener("close", () => document.body.append(toasts));
 
-async function openCard(id) {
-  const card = await api(`/api/card/${id}`);
+let browsing = { ids: [], at: 0 };
+function step(by) {
+  const at = browsing.at + by;
+  if (at >= 0 && at < browsing.ids.length) openCard(browsing.ids[at], browsing.ids);
+}
+dialog.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") step(-1);
+  if (e.key === "ArrowRight") step(1);
+});
+
+let opening = 0;
+async function openCard(id, ids = [id]) {
+  const turn = ++opening;
+  browsing = { ids, at: Math.max(0, ids.indexOf(id)) };
+  let card;
+  try { card = await api(`/api/card/${id}`); } catch { return toast(t("failed")); }
+  if (turn !== opening) return;  // a later key press already asked for another card
+  const arrow = (by, symbol, label) => el("button", { type: "button", "aria-label": label, title: label,
+    disabled: !browsing.ids[browsing.at + by], onclick: () => step(by) }, symbol);
   const short = Math.max(0, 4 - card.owned);
   const picture = art(card);
+  if (toasts.parentElement === dialog) document.body.append(toasts);
   dialog.replaceChildren(
-    el("form", { method: "dialog", class: "close" }, el("button", {}, t("close"))),
+    el("form", { method: "dialog", class: "close" },
+      ids.length > 1 ? el("span", { class: "around" }, arrow(-1, "‹", t("prevCard")),
+        el("span", { class: "muted" }, `${browsing.at + 1} / ${ids.length}`), arrow(1, "›", t("nextCard"))) : el("span"),
+      el("button", {}, t("close"))),
     el("div", { class: "detail" }, picture,
       el("div", {},
         card.faces.map((face, i) => el("section", {},
@@ -165,13 +214,14 @@ async function openCard(id) {
         card.formats.length ? el("p", {}, `${t("legalIn")}: ${card.formats.map(f => FORMATS[f]).join(", ")}`) : "",
         short && card.cheapest && card.cheapest !== "basic"
           ? el("p", {}, t("toPlayset", { n: short, r: t(card.cheapest) })) : "",
+        el("p", {}, copyButton(t("copyName"), card.name)),
         el("h3", {}, t("printings")),
         table(el("thead", {}, el("tr", {}, heading(t("set")), heading(t("number"), true),
                                       heading(t("rarity")), heading(t("have"), true))),
           el("tbody", {}, card.printings.map(p => el("tr", {},
             el("td", {}, `${setName(p.set)} (${p.set})`), el("td", { class: "num" }, p.number),
             el("td", {}, t(p.rarity)), el("td", { class: "num" }, String(p.count)))))))));
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
 }
 
 /* ---- collection ---- */
@@ -184,6 +234,7 @@ async function collectionPage() {
   const cards = await load("cards");
   let limit = PAGE_SIZE, drawn = 0, list = [];
   const count = el("p", { class: "muted", role: "status" });
+  const filterTitle = el("summary", {}, t("filters"));
   const grid = el("div", { class: "grid" });
   const more = el("button", { class: "more", onclick: () => { limit += PAGE_SIZE; draw(); } }, t("more"));
 
@@ -202,10 +253,13 @@ async function collectionPage() {
                 rarity: (a, b) => RARITY.indexOf(b.rarity) - RARITY.indexOf(a.rarity) || byName(a, b) }[filters.sort]);
     count.textContent = list.length
       ? t("shown", { n: list.length, c: list.reduce((sum, c) => sum + c.count, 0) }) : t("nothing");
+    const active = [filters.colors.length, filters.set, filters.rarity, filters.type,
+                    filters.value !== "", filters.copies, filters.format].filter(Boolean).length;
+    if (filterTitle) filterTitle.textContent = active ? `${t("filters")} (${active})` : t("filters");
     limit = PAGE_SIZE; drawn = 0; grid.replaceChildren(); draw();
   }
   function draw() {
-    grid.append(...list.slice(drawn, limit).map(c => cardTile(c)));
+    grid.append(...list.slice(drawn, limit).map(c => cardTile(c, 0, () => list.map(x => x.id))));
     drawn = Math.min(limit, list.length);
     more.hidden = drawn >= list.length;
   }
@@ -224,7 +278,7 @@ async function collectionPage() {
     el("span", { class: "toggles", role: "group", "aria-label": t("colors") },
        COLORS.map(c => colorToggle(c, terms.colors[c])), colorToggle("C", terms.colors.C), colorToggle("M", t("multicolor"))));
   const folded = el("details", { class: "filters", open: filtersOpen },
-    el("summary", {}, t("filters")),
+    filterTitle,
     el("div", { class: "bar" },
       select(t("allTypes"), [["", t("allTypes")], ...TYPES.map(k => [k, terms.types[k]])], filters.type, set("type")),
       select(t("manaValue"), [["", t("allCosts")], ...[0, 1, 2, 3, 4, 5, 6, 7].map(n => [String(n), `${t("manaValue")} ${n === 7 ? "7+" : n}`])], filters.value, set("value")),
@@ -242,7 +296,9 @@ async function collectionPage() {
   const help = el("details", { class: "syntax" }, el("summary", {}, t("syntax")),
     el("p", {}, el("code", {}, "t:creature  o:draw  r:rare  c:wu  s:fdn  f:historic  mv<=2  q<4  -t:land")),
     el("p", { class: "muted" }, t("syntaxNote")));
-  return [status(), news, bar, folded, help, count, grid, more];
+  const tip = localStorage.getItem("tip") ? "" : el("p", { class: "tip" }, t("tip"), " ",
+    el("button", { onclick: e => { localStorage.setItem("tip", "1"); e.target.parentElement.remove(); } }, t("gotIt")));
+  return [status(), news, tip, bar, folded, help, count, grid, more];
 }
 
 /* ---- decks ---- */
@@ -330,7 +386,7 @@ function deckRow(deck) {
     if (!row.open || body.childElementCount) return;
     body.append(el("p", {}, copyButton(t("copyList"), deck.list)), legality(deck.illegal), deckStats(deck), sampleHand(deck));
     if (deck.missing.cards.length) body.append(el("h3", {}, t("missing")), missingTable(deck.missing));
-    body.append(el("div", { class: "grid" }, deck.cards.map(c => cardTile(c, c.count))));
+    body.append(el("div", { class: "grid" }, deck.cards.map(c => cardTile(c, c.count, () => deck.cards.map(x => x.id)))));
   });
   return row;
 }
@@ -358,7 +414,12 @@ function savedSection(input) {
         el("td", { class: "num" }, String(row.answer.total)),
         el("td", {}, row.answer.missing.cards.length ? costs(row.answer.missing.wildcards) : t("complete")),
         el("td", {}, el("button", { "aria-label": `${t("remove")} ${row.name}`, onclick: () => {
-          storeLists(savedLists().filter(l => l.name !== row.name)); draw();
+          const before = savedLists();
+          storeLists(before.filter(l => l.name !== row.name)); draw();
+          toast(t("listRemoved", { name: row.name }), t("undo"), () => {
+            storeLists([...savedLists().filter(l => l.name !== row.name), before.find(l => l.name === row.name)]);
+            draw();
+          });
         } }, t("remove"))))))));
   }
   draw().catch(() => box.replaceChildren(el("p", { role: "alert" }, t("failed"))));
@@ -384,6 +445,7 @@ async function decksPage() {
         const label = name.value.trim() || `${t("listWord")} ${n}`;
         storeLists([...savedLists().filter(l => l.name !== label), { name: label, text }]);
         saved.draw();
+        toast(t("listSaved", { name: label }));
       } }, t("saveList"));
       result.replaceChildren(
         el("h3", {}, `${answer.total} ${t("cards")} `, costs(answer.missing.wildcards)),
@@ -501,6 +563,7 @@ async function sharePicture() {
   const save = el("button", { onclick: () => canvas.toBlob(blob => {
     const link = el("a", { href: URL.createObjectURL(blob), download: "wildledger.png" });
     link.click();
+    toast(t("downloading"));
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }) }, t("saveImage"));
   return [el("h3", {}, t("shareTitle")), el("p", { class: "muted" }, t("shareHint")), canvas, el("p", {}, save)];
@@ -544,7 +607,8 @@ async function setsPage() {
 }
 
 async function exportPage() {
-  const link = (kind, label) => el("a", { class: "button", href: `/export/${kind}?lang=${lang}`, download: true }, label);
+  const link = (kind, label) => el("a", { class: "button", href: `/export/${kind}?lang=${lang}`, download: true,
+                                                  onclick: () => toast(t("downloading")) }, label);
   return [status(), el("h3", {}, t("exportTitle")),
     el("div", { class: "bar" }, link("xlsx", t("excel")), link("csv", "CSV"), link("json", "JSON"), link("txt", t("arenaText"))),
     ...(summary.updated ? await sharePicture() : [])];
@@ -567,6 +631,7 @@ async function render(moveFocus) {
   document.getElementById("skip").textContent = t("skip");
   document.getElementById("lang").setAttribute("aria-label", t("language"));
   document.getElementById("notice").textContent = t("notice");
+  document.getElementById("top").textContent = t("toTop");
   for (const link of document.querySelectorAll("#tabs a")) {
     link.textContent = t(link.dataset.page);
     link.setAttribute("aria-current", link.dataset.page === tab ? "page" : "false");
@@ -597,6 +662,30 @@ picker.addEventListener("change", () => {
   render();
 });
 addEventListener("hashchange", () => render(true));
+addEventListener("keydown", e => {
+  const search = document.querySelector('input[type="search"]');
+  if (e.key !== "/" || !search || dialog.open || e.target.closest("input, textarea, select")) return;
+  e.preventDefault();
+  search.focus();
+});
+
+const upButton = document.getElementById("top");
+addEventListener("scroll", () => { upButton.hidden = scrollY < 900; }, { passive: true });
+upButton.addEventListener("click", () => {
+  scrollTo(0, 0);
+  document.getElementById("page").focus();
+});
+
+// A scan run while the page is open shows up by itself. Nothing moves until you ask.
+setInterval(async () => {
+  if (!summary || document.hidden) return;
+  let fresh;
+  try { fresh = await api("/api/summary"); } catch { return; }
+  if (fresh.updated === summary.updated) return;
+  summary = fresh;
+  for (const key of Object.keys(cache)) delete cache[key];
+  toast(fresh.new ? t("newSince", { n: fresh.new }) : t("freshData"), t("show"), () => render());
+}, 15000);
 document.getElementById("skip").addEventListener("click", e => {
   e.preventDefault();
   document.getElementById("page").focus();

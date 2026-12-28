@@ -2,6 +2,7 @@
 import re
 import sqlite3
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 LANGS = {"en": "enUS", "it": "itIT", "fr": "frFR", "de": "deDE",
@@ -34,6 +35,7 @@ class Card:
     digital_set: str = ""  # set an Arena-only printing was released with
 
 
+@lru_cache(maxsize=65536)
 def name_key(name: str) -> str:
     """Match a card across printings: front face, without the rebalanced mark."""
     front = name.split(" //")[0].strip()
