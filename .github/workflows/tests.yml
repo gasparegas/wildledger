@@ -26,5 +26,9 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p app/binaries && cargo build --release -p wildledger-scan && cp target/release/wildledger-scan "app/binaries/wildledger-scan-$(rustc -vV | sed -n 's/^host: //p')" && cargo test --locked
+      - run: |
+          cargo build --release -p wildledger-scan
+          mkdir -p app/binaries
+          cp target/release/wildledger-scan "app/binaries/wildledger-scan-$(rustc -vV | sed -n 's/^host: //p')"
+          cargo test --locked
         working-directory: desktop
