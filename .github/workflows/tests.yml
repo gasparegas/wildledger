@@ -21,6 +21,7 @@ jobs:
       - run: python -m unittest -v
       - run: node tests/test_search.js
       - run: node tests/test_desktop.js
+      - run: node tests/test_update.js
   desktop:
     runs-on: macos-latest
     steps:

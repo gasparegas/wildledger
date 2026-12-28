@@ -13,6 +13,7 @@
 - Collection browser with filters and advanced search.
 - Deck analysis, list comparison, saved lists and a wildcard plan.
 - Format legality, set completion and unopened pack advice.
+- Version number at the bottom, and a notice when a newer release is out.
 - New cards since the previous reading, with its date, and what each update found.
 - Export to Excel, CSV, JSON and text; a picture of your totals.
 - Eight interface languages.

@@ -26,10 +26,12 @@ Exports and pictures are saved only where you choose.
 
 ## What goes on the network
 
-Requests go to Scryfall only:
+Requests go to Scryfall, and to GitHub once each time the app opens:
 
 - `api.scryfall.com`: the list of set names and card image lookups.
 - `cards.scryfall.io`: card images.
+- `api.github.com`: the desktop app asks whether a newer version was released.
+  Nothing about you or your collection is sent, and it downloads nothing by itself.
 
 As with any website, Scryfall sees your IP address, and the images requested show
 which cards you are looking at. See Scryfall's own privacy policy. Your

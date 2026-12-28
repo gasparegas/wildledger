@@ -107,6 +107,14 @@ fn arena_status(shared: State<Shared>) -> Value {
 }
 
 #[tauri::command(async)]
+fn open_releases() -> Result<(), String> {
+    // A fixed address: the page cannot choose what gets opened.
+    let opener = if cfg!(windows) { "explorer" } else { "/usr/bin/open" };
+    quiet(opener).arg("https://github.com/gasparegas/wildledger/releases/latest").spawn().map_err(|_| "open_failed")?;
+    Ok(())
+}
+
+#[tauri::command]
 fn open_arena() -> Result<(), String> {
     arena::open()
 }
@@ -193,7 +201,7 @@ fn main() {
         .manage(Shared::default())
         .invoke_handler(tauri::generate_handler![api, save_export, save_image, store_get, store_set, update_collection,
                                                  reader_status, remove_reader, scan_progress,
-                                                 arena_status, open_arena])
+                                                 arena_status, open_arena, open_releases])
         .run(tauri::generate_context!())
         .expect("the window could not be opened");
 }

@@ -130,10 +130,11 @@ eliminare anche i dati, cancella queste cartelle nella Libreria:
 
 ## Privacy
 
-Nessun account, nessun invio della collezione, nessuna statistica d'uso. Le sole
+Nessun account, nessun invio della collezione, nessuna statistica d'uso. Le
 richieste dell'app verso internet vanno a [Scryfall](https://scryfall.com), per i
-nomi dei set e le immagini delle carte: Scryfall vede quindi il tuo indirizzo IP
-e quali carte guardi. Dettagli in [PRIVACY.md](PRIVACY.md) (in inglese). Il
+nomi dei set e le immagini delle carte (Scryfall vede quindi il tuo indirizzo IP
+e quali carte guardi), e una volta all'avvio a GitHub, per sapere se è uscita una
+versione nuova. Dettagli in [PRIVACY.md](PRIVACY.md) (in inglese). Il
 codice è qui perché tu possa controllarlo.
 
 ## La vecchia versione in Python

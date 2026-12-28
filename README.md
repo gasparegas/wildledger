@@ -123,10 +123,10 @@ in your Library if you want your data gone too:
 
 ## Privacy
 
-No account, no upload of your collection, no usage statistics. The app's only
-internet requests go to [Scryfall](https://scryfall.com), for set names and card
-images. Scryfall therefore sees your IP address and which cards you view.
-Details in [PRIVACY.md](PRIVACY.md). The code is here for you to check.
+No account, no upload of your collection, no usage statistics. The app's internet
+requests go to [Scryfall](https://scryfall.com), for set names and card images,
+so Scryfall sees your IP address and which cards you view, and once at start to
+GitHub, to see whether a newer version is out. Details in [PRIVACY.md](PRIVACY.md). The code is here for you to check.
 
 ## The older Python version
 

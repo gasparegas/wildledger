@@ -966,13 +966,45 @@ const current = () => {
   return PAGES.includes(page) ? page : "collection";
 };
 
+/* ---- version ---- */
+const VERSION = "0.1.0";
+// Only a plain x.y.z from the releases page counts; anything else is ignored.
+function newer(tag, current) {
+  const parts = v => (/^v?(\d+)\.(\d+)\.(\d+)$/.exec(v) || []).slice(1).map(Number);
+  const a = parts(tag), b = parts(current);
+  const at = a.findIndex((n, i) => n !== b[i]);
+  return at >= 0 && a[at] > b[at];
+}
+/* end of version */
+
+let latest = "";
+function footer() {
+  const notice = document.getElementById("notice");
+  notice.replaceChildren(el("p", {}, t("notice")), el("p", {}, `Wildledger ${VERSION}`, latest
+    ? [" · ", t("newVersion", { n: latest }), " ", el("button", { class: "link", onclick: openReleases }, t("getVersion"))]
+    : ""));
+}
+const openReleases = () => desktop.invoke("open_releases").catch(() => toast(t("openFailed")));
+// Asked once when the app opens. No answer (offline, no release yet) means silence.
+async function checkUpdate() {
+  try {
+    const answer = await fetch("https://api.github.com/repos/gasparegas/wildledger/releases/latest",
+                               { signal: AbortSignal.timeout?.(5000) });
+    const tag = (await answer.json()).tag_name;
+    if (!answer.ok || !newer(tag, VERSION)) return;
+    latest = tag.replace(/^v/, "");
+    footer();
+    toast(t("newVersion", { n: latest }), t("getVersion"), openReleases);
+  } catch { /* try again next time */ }
+}
+
 async function render(moveFocus) {
   const turn = ++drawing, tab = current();
   document.documentElement.lang = lang;
   document.title = `${t(tab)} – Wildledger`;
   document.getElementById("skip").textContent = t("skip");
   document.getElementById("lang").setAttribute("aria-label", t("language"));
-  document.getElementById("notice").textContent = t("notice");
+  footer();
   document.getElementById("top").textContent = t("toTop");
   for (const link of document.querySelectorAll("#tabs a")) {
     link.textContent = t(link.dataset.page);
@@ -1045,3 +1077,4 @@ document.getElementById("skip").addEventListener("click", e => {
   document.getElementById("page").focus();
 });
 recall().then(() => render());
+if (desktop) checkUpdate();
