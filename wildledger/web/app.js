@@ -214,6 +214,8 @@ async function update() {
     for (const key of Object.keys(cache)) delete cache[key];
     updated = true;
     outcome = t("updateDone", { n: found.cards, c: found.copies });
+    // Say what this update found; a first reading has nothing to compare with.
+    if (found.new !== null) outcome += " " + (found.new ? t("updateNew", { n: found.new }) : t("updateSame"));
     toast(outcome);
   } catch (code) {
     const problem = { arena_not_running: "errRunning", no_access: "errAccess", not_found: "errFound", no_decks: "errDecks" };
@@ -226,6 +228,13 @@ async function update() {
   clearInterval(timer);
   updating = false;
   render();
+}
+
+// The same news stays until something changes, so it says since when.
+function newsText({ new: n, since }) {
+  if (!since) return t("newSince", { n });
+  const date = new Date(since * 1000).toLocaleString(lang, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  return t("newDated", { n, date });
 }
 
 // A scan takes minutes: show that it is moving, and how it ended.
@@ -474,7 +483,7 @@ async function collectionPage() {
       el("button", { onclick: () => { filters = emptyFilters(); render(); } }, t("reset"))));
   folded.addEventListener("toggle", () => { filtersOpen = folded.open; });
   refresh();
-  const news = summary.new ? el("p", { class: "news" }, t("newSince", { n: summary.new }), " ",
+  const news = summary.new ? el("p", { class: "news" }, newsText(summary), " ",
     el("button", { onclick: () => { filters = { ...emptyFilters(), copies: "new" }; render(); } }, t("onlyNew"))) : "";
   const help = el("details", { class: "syntax" }, el("summary", {}, t("syntax")),
     el("p", {}, el("code", {}, "t:creature  o:draw  r:rare  c:wu  s:fdn  f:historic  mv<=2  q<4  -t:land")),
@@ -1021,7 +1030,7 @@ setInterval(async () => {
   if (fresh.updated === summary.updated) return;
   summary = fresh;
   for (const key of Object.keys(cache)) delete cache[key];
-  toast(fresh.new ? t("newSince", { n: fresh.new }) : t("freshData"), t("show"), () => render());
+  toast(fresh.new ? newsText(fresh) : t("freshData"), t("show"), () => render());
 }, 15000);
 document.getElementById("skip").addEventListener("click", e => {
   e.preventDefault();

@@ -222,6 +222,7 @@ impl Engine {
             "total": library.owned.values().sum::<i64>(),
             "log_found": account.found,
             "new": self.gained(&library.counts).values().sum::<i64>(),
+            "since": load_collection(&previous_path(&self.collection_file())).1,
             "wildcards": account.wildcards,
             "gold": account.gold,
             "packs": account.packs,
@@ -559,16 +560,18 @@ impl Engine {
         Some(json!({"known": known, "search": search, "refs": references}))
     }
 
-    /// Keep what a scan found. Returns {cards, copies, new}.
+    /// Keep what a scan found. Returns {cards, copies, new}; new is null on the first scan.
     pub fn save_scan(&mut self, found: &Counts) -> Result<Value, Error> {
         let (before, _) = self.counts();
         let before = real_copies(&self.db.cards, &before);
         let counts = real_copies(&self.db.cards, found);
         save_collection(&self.collection_file(), &counts)?;
-        let new: i64 = new_copies(&counts, &before).iter()
-            .filter(|(id, _)| self.db.cards.get(*id).is_some_and(|c| c.rarity != "basic"))
-            .map(|(_, qty)| qty)
-            .sum();
+        let new = (!before.is_empty()).then(|| {
+            new_copies(&counts, &before).iter()
+                .filter(|(id, _)| self.db.cards.get(*id).is_some_and(|c| c.rarity != "basic"))
+                .map(|(_, qty)| qty)
+                .sum::<i64>()
+        });
         Ok(json!({"cards": counts.len(), "copies": counts.values().sum::<i64>(), "new": new}))
     }
 

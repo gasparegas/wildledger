@@ -3,6 +3,7 @@
  "total": 24,
  "log_found": true,
  "new": 13,
+ "since": 0,
  "wildcards": {
   "common": 2,
   "uncommon": 1,

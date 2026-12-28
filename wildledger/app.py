@@ -183,6 +183,7 @@ class App:
         return {"updated": updated, "unique": len(library.owned),
                 "total": sum(library.owned.values()), "log_found": account["found"],
                 "new": sum(self._gained(library.counts).values()),
+                "since": load_collection(previous_path(self.data / "collection.json"))[1],
                 "wildcards": account["wildcards"], "gold": account["gold"], "packs": account["packs"],
                 "gems": account["gems"], "scan_command": scan_command(),
                 "languages": list(LANGS)}

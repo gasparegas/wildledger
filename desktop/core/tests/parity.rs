@@ -116,4 +116,16 @@ fn a_scan_is_saved_and_compared_with_the_last_one() {
     let found = [(101, 4), (103, 12), (109, 4)].into_iter().collect();
     assert_eq!(engine.save_scan(&found).unwrap(), json!({"cards": 2, "copies": 16, "new": 2}));
     assert_eq!(std::fs::read(root.join("data/collection-previous.json")).unwrap(), before);
+    // Reading the same collection again finds nothing, whatever the last change was.
+    assert_eq!(engine.save_scan(&found).unwrap()["new"], 0);
+}
+
+#[test]
+fn news_say_since_when_and_a_first_scan_has_none() {
+    let root = fixture("since");
+    std::fs::write(root.join("data/collection-previous.json"), r#"{"updated": 1700000000, "cards": {"101": 1}}"#).unwrap();
+    assert_eq!(engine(&root).call("/api/summary", "en", None).unwrap()["since"], 1700000000);
+    std::fs::remove_file(root.join("data/collection.json")).unwrap();
+    let first = engine(&root).save_scan(&[(101, 1)].into_iter().collect()).unwrap();
+    assert_eq!(first["new"], Value::Null);
 }
