@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (not released)
+## 0.1.0 (2026-12-28)
 
 ### Desktop app (macOS)
 - A window of its own with an **Update collection** button, using the system

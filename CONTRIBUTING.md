@@ -19,6 +19,8 @@ without checking what is in them.
 ```bash
 python3 -m unittest
 node tests/test_search.js
+node tests/test_desktop.js
+node tests/test_update.js
 cargo test --manifest-path desktop/Cargo.toml
 ```
 

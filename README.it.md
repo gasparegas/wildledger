@@ -43,7 +43,11 @@ computer.
 | macOS, Intel | Non compilata né provata. |
 | Windows | **L'app non è mai stata avviata su Windows.** |
 
-Non c'è ancora un download pubblicato: per ora va compilata.
+## Scaricare
+
+**[Scarica l'ultima versione](https://github.com/gasparegas/wildledger/releases/latest)**: un `.dmg` per Mac con Apple
+silicon. Aprilo, trascina Wildledger in Applicazioni e al primo avvio vai in
+Impostazioni di Sistema > Privacy e sicurezza > **Apri comunque**.
 
 ## Compilare e installare su macOS
 

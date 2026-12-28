@@ -18,14 +18,17 @@ Windows are not supported by this download.
 
 The app is not signed with an Apple Developer ID, so macOS blocks it the first
 time. Open it once, then go to **System Settings > Privacy & Security** and
-click **Open Anyway**. See the [README](../README.md#the-unknown-developer-warning).
+click **Open Anyway**. See the [README](https://github.com/gasparegas/wildledger#the-unknown-developer-warning).
+
+SHA-256 of the file:
+`e942202647a0643f9ff1b66ddc0caf7dbeeeae693553b4b990bcdb73852af56c`
 
 ## The password
 
 Reading the collection needs administrator rights. macOS shows its own window,
 and Wildledger never sees the password. You can have it asked once by installing
 the small reader, and remove it at any time. Details in
-[SECURITY.md](../SECURITY.md).
+[SECURITY.md](https://github.com/gasparegas/wildledger/blob/main/SECURITY.md).
 
 ## Known limits
 

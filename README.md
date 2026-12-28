@@ -39,7 +39,11 @@ what a deck is missing and how far along each set is, on your own computer.
 | macOS, Intel | Not built or tried. |
 | Windows | **The app has never been run on Windows.** |
 
-There is no published download yet. For now you build it yourself.
+## Download
+
+**[Download the latest version](https://github.com/gasparegas/wildledger/releases/latest)**: a `.dmg` for Macs with
+Apple silicon. Open it, drag Wildledger to Applications, then read
+[the unknown developer warning](#the-unknown-developer-warning).
 
 ## Build and install on macOS
 

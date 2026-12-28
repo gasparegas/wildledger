@@ -44,7 +44,7 @@ fn answer(engine: &mut Engine, case: &Value) -> Value {
                 let mut file = archive.by_index(i).unwrap();
                 let mut text = String::new();
                 file.read_to_string(&mut text).unwrap();
-                parts.insert(file.name().to_string(), text.into());
+                parts.insert(file.name().expect("a readable name").into_owned(), text.into());
             }
             return json!({"name": name, "parts": parts});
         }
