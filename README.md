@@ -2,7 +2,8 @@
 
 [Italiano](README.it.md)
 
-A free, open-source desktop app for MTG Arena players. See every card you own,
+A free, open-source **MTG Arena collection exporter and tracker**. See every card
+you own, export your collection to Excel, CSV, JSON or a deck-list text, find
 what a deck is missing and how far along each set is, on your own computer.
 
 > **Read this first.** To get your full collection, Wildledger reads the memory
