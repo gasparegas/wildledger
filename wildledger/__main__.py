@@ -9,6 +9,7 @@ import webbrowser
 from . import APP_NAME, arena_log, finder, memory, paths
 from .app import App
 from .cards import CardDatabase
+from .demo import make_demo
 from .library import load_collection, new_copies, save_collection
 from .server import make_server
 
@@ -52,11 +53,16 @@ def main() -> int:
     parser.add_argument("command", nargs="?", default="open", choices=["open", "scan"])
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--demo", action="store_true",
+                        help="show an invented collection instead of yours")
     args = parser.parse_args()
     try:
         if args.command == "scan":
             return scan()
-        server = make_server(App(), args.port)
+        app = App()
+        if args.demo:
+            app = App(app.db, *make_demo(app.db.cards, paths.log_dir()))
+        server = make_server(app, args.port)
     except (FileNotFoundError, PermissionError, memory.ProcessNotFound, ValueError, OSError) as error:
         print(error)
         return 1

@@ -13,11 +13,14 @@ BASICS = {"plains", "island", "swamp", "mountain", "forest", "wastes"}
 DECK_LINE = re.compile(
     r"^\s*(\d+)x?\s+(.+?)(?:\s+(?:\([A-Za-z0-9_-]+\)(?:\s+[^\s*]+)?|\[[A-Za-z0-9_-]+\]))?(?:\s+\*\w+\*)*\s*$")
 MOST_COPIES = 999
-SIDE_HEADERS = {"sideboard", "riserva"}
-MAIN_HEADERS = {"deck", "mazzo", "commander", "comandante", "companion", "compagno"}
+# Section titles as Arena and deck sites write them, in Arena's languages.
+SIDE_HEADERS = {"sideboard", "riserva", "réserve", "reserva", "banquillo", "サイドボード", "사이드보드"}
+MAIN_HEADERS = {"deck", "mazzo", "commander", "comandante", "companion", "compagno",
+                "commandant", "compagnon", "kommandeur", "gefährte", "mazo", "compañero",
+                "baralho", "companheiro", "デッキ", "統率者", "相棒", "덱", "커맨더", "단짝"}
 # Arena starts an exported list with "About" and "Name <deck name>".
-ABOUT_HEADERS = {"about", "informazioni"}
-NAME_LINE = re.compile(r"^(name|nome|nom|nombre)\s", re.IGNORECASE)
+ABOUT_HEADERS = {"about", "informazioni", "à propos", "über", "acerca de", "sobre", "詳細", "정보"}
+NAME_LINE = re.compile(r"^(name|nome|nom|nombre|名前|이름)\s", re.IGNORECASE)
 
 
 def previous_path(path: Path) -> Path:

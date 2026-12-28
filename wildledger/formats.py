@@ -23,7 +23,8 @@ def _from_log(folder: Path) -> dict:
                 try:
                     by_name = {f["name"]: f for f in json.loads(line)["Formats"]}
                     found = {key: {field: by_name[arena].get(field, []) for field in
-                                   ("legalSets", "bannedTitleIds", "allowedTitleIds")}
+                                   ("legalSets", "bannedTitleIds", "allowedTitleIds",
+                                    "individualCardQuotas")}
                              for key, arena in FORMATS.items() if arena in by_name}
                 except (ValueError, KeyError, TypeError):
                     continue
@@ -46,13 +47,32 @@ def read_formats(folder: Path, cache: Path) -> dict:
 
 
 def legal_names(cards: dict, formats: dict) -> dict:
-    """Format id -> name keys of the cards it allows. Any legal printing counts."""
+    """Format id -> name keys of the cards it allows.
+
+    A card is in if any printing is in a legal set under a title that is not
+    banned: Arena bans titles, not card names.
+    """
     result = {}
     for key, rules in formats.items():
         sets = set(rules["legalSets"])
         banned = set(rules["bannedTitleIds"])
         allowed = set(rules["allowedTitleIds"])
-        forbidden = {name_key(c.name) for c in cards.values() if c.title_id in banned}
-        result[key] = {name_key(c.name) for c in cards.values()
-                       if c.set in sets or c.digital_set in sets or c.title_id in allowed} - forbidden
+        paper_only = key in ("standard", "pioneer")
+        result[key] = {
+            name_key(c.name) for c in cards.values()
+            # Half-card records (split cards, prepared spells) are not cards of their own.
+            if c.primary and c.title_id not in banned
+            and not (paper_only and c.name.startswith("A-"))
+            and (c.set in sets or c.digital_set in sets or c.title_id in allowed)}
+    return result
+
+
+def copy_limits(cards: dict, formats: dict) -> dict:
+    """Format id -> {name key: most copies}, for restricted cards."""
+    result = {}
+    for key, rules in formats.items():
+        limits = {int(title): quota.get("max", 4)
+                  for title, quota in (rules.get("individualCardQuotas") or {}).items()}
+        result[key] = {name_key(c.name): limits[c.title_id]
+                       for c in cards.values() if c.title_id in limits}
     return result

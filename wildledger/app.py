@@ -5,7 +5,7 @@ from pathlib import Path
 
 from . import arena_log, export, paths
 from .cards import LANGS, CardDatabase, name_key
-from .formats import legal_names, read_formats
+from .formats import copy_limits, legal_names, read_formats
 from .library import Library, load_collection, new_copies, previous_path
 
 PROJECT = Path(__file__).resolve().parent.parent
@@ -25,9 +25,9 @@ def mana_from(name: str, rules: str, type_line: str = "") -> str:
     words = f"{name} {type_line}".casefold().split()
     found = {color for basic, color in BASIC_TYPES.items() if basic in words}
     for line in rules.splitlines():
-        if "Add " in line:
-            after = line.split("Add ", 1)[1]
-            any_color = any(p in after for p in ("any color", "any one color", "chosen color"))
+        if "add " in line.casefold():
+            after = line[line.casefold().index("add ") + 4:]
+            any_color = any(p in after for p in ("any color", "any one color", "chosen color", "any type"))
             found.update("WUBRG" if any_color else (c for c in "WUBRG" if "{%s}" % c in after))
         if "Search your library for" in line:
             after = line.split("Search your library for", 1)[1].split(" card", 1)[0].casefold()
@@ -85,6 +85,7 @@ class App:
         if getattr(self, "_legal_stamp", None) != stamp:
             rules = read_formats(self.logs, self.data / "formats.json")
             self._legal, self._legal_stamp = legal_names(self.db.cards, rules), stamp
+            self._limits = copy_limits(self.db.cards, rules)
         return self._legal
 
     def _formats_of(self, card_id: int) -> list:
@@ -98,8 +99,11 @@ class App:
             out = []
             for key in wanted:
                 card = library.cheapest(key)
+                limit = self._limits[fmt].get(key)
                 if card and key not in names:
                     out.append(self._describe(card.id, lang)["name"])
+                elif card and limit and wanted[key] > limit:
+                    out.append(f"{self._describe(card.id, lang)['name']} (max {limit})")
             result[fmt] = sorted(out)
         return result
 

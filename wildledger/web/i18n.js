@@ -113,7 +113,8 @@ const TEXT = {
   "packs": "Packs",
   "toFind": "copies missing",
   "basic": "Basic land",
-  "rescan": "Keep Arena open and run this again to see new cards."
+  "rescan": "Keep Arena open and run this again to see new cards.",
+  "listWord": "List"
  },
  "it": {
   "collection": "Collezione",
@@ -215,7 +216,7 @@ const TEXT = {
   "saveList": "Salva la lista",
   "listName": "Nome della lista",
   "savedLists": "Liste salvate",
-  "savedHint": "In classifica dalla più economica da completare: prima chi chiede meno wildcard rare e mitiche.",
+  "savedHint": "Ordinate dalla più economica da completare: prima quelle che chiedono meno wildcard rare e mitiche.",
   "noSaved": "Controlla una lista e salvala per confrontarla con le altre.",
   "remove": "Rimuovi",
   "allFormats": "Tutti i formati",
@@ -227,7 +228,8 @@ const TEXT = {
   "packs": "Buste",
   "toFind": "copie mancanti",
   "basic": "Terra base",
-  "rescan": "Tieni Arena aperto e rilancia questo comando per vedere le carte nuove."
+  "rescan": "Tieni Arena aperto e rilancia questo comando per vedere le carte nuove.",
+  "listWord": "Lista"
  },
  "fr": {
   "collection": "Collection",
@@ -325,7 +327,7 @@ const TEXT = {
   "gFormats": "Le format fixe les cartes autorisées. Standard contient les extensions récentes et tourne ; Pioneer et Historique gardent les anciennes ; Brawl a un commandant et un exemplaire par carte.",
   "onlyNew": "Nouvelles cartes",
   "newSince": "{n} nouveaux exemplaires depuis la lecture précédente.",
-  "newCopies": "+{n} neuves",
+  "newCopies": "+{n} nouveaux",
   "saveList": "Enregistrer la liste",
   "listName": "Nom de la liste",
   "savedLists": "Listes enregistrées",
@@ -341,7 +343,8 @@ const TEXT = {
   "packs": "Boosters",
   "toFind": "exemplaires manquants",
   "basic": "Terrain de base",
-  "rescan": "Gardez Arena ouvert et relancez cette commande pour voir les nouvelles cartes."
+  "rescan": "Gardez Arena ouvert et relancez cette commande pour voir les nouvelles cartes.",
+  "listWord": "Liste"
  },
  "de": {
   "collection": "Sammlung",
@@ -443,7 +446,7 @@ const TEXT = {
   "saveList": "Liste speichern",
   "listName": "Listenname",
   "savedLists": "Gespeicherte Listen",
-  "savedHint": "Die günstigste zuerst: am wenigsten seltene und sagenhaft seltene Joker.",
+  "savedHint": "Günstigste zuerst: mit den wenigsten seltenen und sagenhaft seltenen Jokern.",
   "noSaved": "Prüfe eine Liste und speichere sie zum Vergleichen.",
   "remove": "Entfernen",
   "allFormats": "Alle Formate",
@@ -455,7 +458,8 @@ const TEXT = {
   "packs": "Booster",
   "toFind": "fehlende Exemplare",
   "basic": "Standardland",
-  "rescan": "Lass Arena offen und führe den Befehl erneut aus, um neue Karten zu sehen."
+  "rescan": "Lass Arena offen und führe den Befehl erneut aus, um neue Karten zu sehen.",
+  "listWord": "Liste"
  },
  "es": {
   "collection": "Colección",
@@ -569,7 +573,8 @@ const TEXT = {
   "packs": "Sobres",
   "toFind": "copias que faltan",
   "basic": "Tierra básica",
-  "rescan": "Deja Arena abierto y vuelve a ejecutar el comando para ver las cartas nuevas."
+  "rescan": "Deja Arena abierto y vuelve a ejecutar el comando para ver las cartas nuevas.",
+  "listWord": "Lista"
  },
  "pt": {
   "collection": "Coleção",
@@ -683,7 +688,8 @@ const TEXT = {
   "packs": "Boosters",
   "toFind": "cópias faltando",
   "basic": "Terreno básico",
-  "rescan": "Deixe o Arena aberto e rode o comando de novo para ver as cartas novas."
+  "rescan": "Deixe o Arena aberto e rode o comando de novo para ver as cartas novas.",
+  "listWord": "Lista"
  },
  "ja": {
   "collection": "コレクション",
@@ -797,7 +803,8 @@ const TEXT = {
   "packs": "パック",
   "toFind": "不足枚数",
   "basic": "基本土地",
-  "rescan": "Arenaを開いたまま、もう一度実行すると新しいカードが反映されます。"
+  "rescan": "Arenaを開いたまま、もう一度実行すると新しいカードが反映されます。",
+  "listWord": "リスト"
  },
  "ko": {
   "collection": "컬렉션",
@@ -911,6 +918,7 @@ const TEXT = {
   "packs": "팩",
   "toFind": "부족한 장수",
   "basic": "기본 대지",
-  "rescan": "아레나를 켜 둔 채 다시 실행하면 새 카드가 반영됩니다."
+  "rescan": "아레나를 켜 둔 채 다시 실행하면 새 카드가 반영됩니다.",
+  "listWord": "목록"
  }
 };

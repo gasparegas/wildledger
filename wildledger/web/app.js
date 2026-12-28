@@ -374,7 +374,9 @@ async function decksPage() {
       const answer = await analyze(text);
       const name = el("input", { type: "text", "aria-label": t("listName"), placeholder: t("listName"), maxlength: "60" });
       const save = el("button", { onclick: () => {
-        const label = name.value.trim() || `${t("card")} ${savedLists().length + 1}`;
+        let n = 1;
+        while (savedLists().some(l => l.name === `${t("listWord")} ${n}`)) n++;
+        const label = name.value.trim() || `${t("listWord")} ${n}`;
         storeLists([...savedLists().filter(l => l.name !== label), { name: label, text }]);
         saved.draw();
       } }, t("saveList"));

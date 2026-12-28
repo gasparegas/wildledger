@@ -10,6 +10,12 @@ No account, no upload, no third-party Python packages.
 > allow unauthorised software that reads the game. Using it is your choice and
 > your risk, including the risk to your account.
 
+![Collection page](docs/screenshots/collection.jpg)
+
+![Deck page: mana curve, legality and missing cards](docs/screenshots/deck.jpg)
+
+*Screenshots show the invented demo collection. Card images © Wizards of the Coast, served by Scryfall.*
+
 ## What you get
 
 - **Collection**: every card you own, with images, filters and an advanced
@@ -48,6 +54,9 @@ Open Arena, then in the `wildledger` folder:
 |---|---|---|
 | Read your collection | double-click `Update collection.command` | double-click `Update collection.bat` |
 | Open the app | double-click `Wildledger.command` | double-click `Wildledger.bat` |
+
+Want a look first? `python3 -m wildledger --demo` shows an invented
+collection and needs no password.
 
 From a terminal: `sudo python3 -m wildledger scan` (Windows:
 `python -m wildledger scan`), then `python3 -m wildledger`. macOS asks for your
