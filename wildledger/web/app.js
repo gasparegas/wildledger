@@ -672,7 +672,39 @@ function meter(share) {
   return el("div", { class: "meter", "aria-hidden": "true" }, bar);
 }
 
+const setLink = code => el("a", { href: `#sets/${encodeURIComponent(code)}` }, `${setName(code)} (${code})`);
+let setFilter = { missing: true, rarity: "" };
+async function oneSet(code) {
+  const cards = await load(`set/${encodeURIComponent(code)}`);
+  const grid = el("div", { class: "grid" }), count = el("p", { class: "verdict", role: "status" });
+  const copyBox = el("p");
+  const lacking = c => Math.max(0, 4 - c.owned);
+  const onlyMissing = el("input", { type: "checkbox", onchange: e => { setFilter.missing = e.target.checked; draw(); } });
+  onlyMissing.checked = setFilter.missing;
+  function draw() {
+    const inRarity = cards.filter(c => !setFilter.rarity || c.rarity === setFilter.rarity);
+    const wanted = inRarity.filter(lacking);
+    const list = setFilter.missing ? wanted : inRarity;
+    count.textContent = wanted.length
+      ? t("setMissing", { n: wanted.reduce((sum, c) => sum + lacking(c), 0), m: wanted.length }) : t("complete");
+    copyBox.replaceChildren(...(wanted.length
+      ? [copyButton(t("copyMissing"), wanted.map(c => `${lacking(c)} ${c.english}`).join("\n"))] : []));
+    const ids = list.map(c => c.id);
+    grid.replaceChildren(...list.map(c => cardTile(c, 0, () => ids)));
+  }
+  draw();
+  return [el("p", {}, el("a", { href: "#sets" }, t("allSets"))),
+    el("h3", {}, `${setName(code)} (${code})`), el("p", { class: "muted" }, t("setHint")),
+    el("div", { class: "bar" },
+      select(t("rarity"), [["", t("allRarities")], ...RARITY.slice(1).map(r => [r, t(r)])], setFilter.rarity,
+             value => { setFilter.rarity = value; draw(); }),
+      el("label", {}, onlyMissing, " ", t("onlyMissingCards"))),
+    count, copyBox, grid];
+}
+
 async function setsPage() {
+  const code = location.hash.split("/")[1];
+  if (code) return oneSet(decodeURIComponent(code));
   const sets = await load("sets");
   // Unopened packs, the set with most rares still to find first.
   const packs = Object.entries(summary.packs)
@@ -687,13 +719,13 @@ async function setsPage() {
     el("p", { class: "muted" }, t("packsHint")),
     table(el("thead", {}, el("tr", {}, heading(t("set")), heading(t("packs"), true),
         heading(`${t("rare")}: ${t("toFind")}`, true), heading(`${t("mythic")}: ${t("toFind")}`, true))),
-      el("tbody", {}, packs.map(p => el("tr", {}, el("th", { scope: "row" }, `${setName(p.code)} (${p.code})`),
+      el("tbody", {}, packs.map(p => el("tr", {}, el("th", { scope: "row" }, setLink(p.code)),
         el("td", { class: "num" }, String(p.n)), el("td", { class: "num" }, String(p.rare)),
         el("td", { class: "num" }, String(p.mythic)))))),
     el("h3", {}, t("sets"))] : [];
   const row = s => {
     const share = 100 * s.have / s.total;
-    return el("tr", {}, el("th", { scope: "row" }, `${setName(s.set)} (${s.set})`),
+    return el("tr", {}, el("th", { scope: "row" }, setLink(s.set)),
       el("td", { class: "num" }, `${share.toFixed(0)}%`), el("td", { class: "wide" }, meter(share)),
       RARITY.slice(1).map(r => el("td", { class: "num" }, s.rarities[r] ? `${s.rarities[r][0]}/${s.rarities[r][1]}` : "")));
   };
@@ -724,7 +756,11 @@ async function guidePage() {
 /* ---- shell ---- */
 const VIEWS = { collection: collectionPage, decks: decksPage, plan: planPage, sets: setsPage, export: exportPage, guide: guidePage };
 let drawing = 0;
-const current = () => PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "collection";
+// "#sets/ZNR" opens one set, so the browser's back button returns to the list.
+const current = () => {
+  const [page] = location.hash.slice(1).split("/");
+  return PAGES.includes(page) ? page : "collection";
+};
 
 async function render(moveFocus) {
   const turn = ++drawing, tab = current();

@@ -262,6 +262,15 @@ class Library:
             zones[zone] = {"rows": rows, "shared": sum((Counter(a) & Counter(b)).values())}
         return zones
 
+    def set_cards(self, code: str) -> list:
+        """The cards of one set, rarest first, in collector order."""
+        def number(card):
+            digits = re.match(r"\d+", card.number or "")
+            return (int(digits.group()) if digits else MOST_COPIES * 100, card.number or "")
+        cards = [c for c in self.cards.values()
+                 if c.set == code and c.primary and c.rarity not in ("", "basic")]
+        return sorted(cards, key=lambda c: (-RARITY_ORDER[c.rarity], number(c)))
+
     def set_completion(self) -> list:
         sets = {}
         for card in self.cards.values():

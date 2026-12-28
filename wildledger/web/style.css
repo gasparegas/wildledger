@@ -157,3 +157,4 @@ p.advice { padding-top: 12px; }
 .paste + .paste { margin-top: 12px; }
 .art.failed { animation: none; }
 .bar label { align-self: center; }
+th a { color: inherit; }

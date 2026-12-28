@@ -92,6 +92,14 @@ class AdviceTest(unittest.TestCase):
         self.assertEqual([(r["key"], r["a"], r["b"]) for r in result["side"]["rows"]], [("titan", 2, 0)])
 
 
+class SetCardsTest(unittest.TestCase):
+    def test_rarest_first_in_collector_order_without_basics(self):
+        cards = {1: Card(1, "A", "AAA", "10", "common"), 2: Card(2, "B", "AAA", "9", "common"),
+                 3: Card(3, "C", "AAA", "20", "mythic"), 4: Card(4, "Swamp", "AAA", "1", "basic"),
+                 5: Card(5, "D", "BBB", "1", "common")}
+        self.assertEqual([c.id for c in Library(cards, {}).set_cards("AAA")], [3, 2, 1])
+
+
 class ShadowCopyTest(unittest.TestCase):
     def test_old_rebalanced_records_are_not_counted_twice(self):
         cards = {1: Card(1, "Cloister Gargoyle", "AFR", "7", "uncommon"),

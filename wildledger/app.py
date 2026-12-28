@@ -303,6 +303,12 @@ class App:
     def terms(self, lang: str) -> dict:
         return self.db.terms(lang)
 
+    def set_cards(self, code: str, lang: str) -> list:
+        """"owned" counts every printing: that is what a deck can use."""
+        library, _ = self._library()
+        return [{**self._describe(c.id, lang), "owned": library.owned[name_key(c.name)]}
+                for c in library.set_cards(code)]
+
     def sets(self) -> list:
         library, _ = self._library()
         return library.set_completion()

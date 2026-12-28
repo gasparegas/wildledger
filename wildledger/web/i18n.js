@@ -13,7 +13,7 @@ const TEXT = {
   "colors": "Colours",
   "allRarities": "All rarities",
   "allTypes": "All types",
-  "allSets": "All sets",
+  "allSets": "← All sets",
   "allCosts": "Any mana value",
   "allCopies": "Any number of copies",
   "playset": "4 copies",
@@ -174,7 +174,11 @@ const TEXT = {
   "inBoth": "Cards in both lists: {n}. Below, only what differs.",
   "findDeck": "Find a deck by name",
   "onlyIncomplete": "Only decks with missing cards",
-  "noDeck": "No deck matches."
+  "noDeck": "No deck matches.",
+  "onlyMissingCards": "Only cards you have fewer than 4 of",
+  "setMissing": "Copies still missing: {n}, across {m} cards.",
+  "copyMissing": "Copy the missing list",
+  "setHint": "Click a card to read it. Copies from every printing count here, so totals can be lower than in the set list."
  },
  "it": {
   "collection": "Collezione",
@@ -188,7 +192,7 @@ const TEXT = {
   "colors": "Colori",
   "allRarities": "Tutte le rarità",
   "allTypes": "Tutti i tipi",
-  "allSets": "Tutti i set",
+  "allSets": "← Tutti i set",
   "allCosts": "Qualsiasi valore di mana",
   "allCopies": "Qualsiasi numero di copie",
   "playset": "4 copie",
@@ -349,7 +353,11 @@ const TEXT = {
   "inBoth": "Carte in comune: {n}. Sotto, solo le differenze.",
   "findDeck": "Cerca un mazzo per nome",
   "onlyIncomplete": "Solo mazzi con carte mancanti",
-  "noDeck": "Nessun mazzo corrisponde."
+  "noDeck": "Nessun mazzo corrisponde.",
+  "onlyMissingCards": "Solo carte di cui hai meno di 4 copie",
+  "setMissing": "Copie mancanti: {n}, su {m} carte.",
+  "copyMissing": "Copia la lista mancanti",
+  "setHint": "Clicca una carta per leggerla. Qui contano le copie di tutte le stampe, quindi i totali possono essere più bassi che nell'elenco dei set."
  },
  "fr": {
   "collection": "Collection",
@@ -363,7 +371,7 @@ const TEXT = {
   "colors": "Couleurs",
   "allRarities": "Toutes les raretés",
   "allTypes": "Tous les types",
-  "allSets": "Toutes les extensions",
+  "allSets": "← Toutes les extensions",
   "allCosts": "Toute valeur de mana",
   "allCopies": "Tout nombre d'exemplaires",
   "playset": "4 exemplaires",
@@ -524,7 +532,11 @@ const TEXT = {
   "inBoth": "Cartes en commun : {n}. Ci-dessous, les différences.",
   "findDeck": "Chercher un deck par son nom",
   "onlyIncomplete": "Seulement les decks incomplets",
-  "noDeck": "Aucun deck ne correspond."
+  "noDeck": "Aucun deck ne correspond.",
+  "onlyMissingCards": "Seulement les cartes à moins de 4 exemplaires",
+  "setMissing": "Exemplaires manquants : {n}, sur {m} cartes.",
+  "copyMissing": "Copier la liste des manquantes",
+  "setHint": "Cliquez sur une carte pour la lire. Toutes les éditions comptent ici : les totaux peuvent être plus bas que dans la liste."
  },
  "de": {
   "collection": "Sammlung",
@@ -538,7 +550,7 @@ const TEXT = {
   "colors": "Farben",
   "allRarities": "Alle Seltenheiten",
   "allTypes": "Alle Typen",
-  "allSets": "Alle Sets",
+  "allSets": "← Alle Sets",
   "allCosts": "Jeder Manabetrag",
   "allCopies": "Jede Anzahl",
   "playset": "4 Exemplare",
@@ -699,7 +711,11 @@ const TEXT = {
   "inBoth": "Gemeinsame Karten: {n}. Unten nur die Unterschiede.",
   "findDeck": "Deck nach Namen suchen",
   "onlyIncomplete": "Nur unvollständige Decks",
-  "noDeck": "Kein Deck passt."
+  "noDeck": "Kein Deck passt.",
+  "onlyMissingCards": "Nur Karten mit weniger als 4 Exemplaren",
+  "setMissing": "Fehlende Exemplare: {n}, bei {m} Karten.",
+  "copyMissing": "Fehlliste kopieren",
+  "setHint": "Klicke auf eine Karte zum Lesen. Hier zählen alle Drucke, daher können die Zahlen kleiner sein als in der Set-Liste."
  },
  "es": {
   "collection": "Colección",
@@ -713,7 +729,7 @@ const TEXT = {
   "colors": "Colores",
   "allRarities": "Todas las rarezas",
   "allTypes": "Todos los tipos",
-  "allSets": "Todas las colecciones",
+  "allSets": "← Todas las colecciones",
   "allCosts": "Cualquier valor de maná",
   "allCopies": "Cualquier cantidad",
   "playset": "4 copias",
@@ -874,7 +890,11 @@ const TEXT = {
   "inBoth": "Cartas en común: {n}. Abajo, solo las diferencias.",
   "findDeck": "Buscar un mazo por nombre",
   "onlyIncomplete": "Solo mazos incompletos",
-  "noDeck": "Ningún mazo coincide."
+  "noDeck": "Ningún mazo coincide.",
+  "onlyMissingCards": "Solo cartas con menos de 4 copias",
+  "setMissing": "Copias que faltan: {n}, en {m} cartas.",
+  "copyMissing": "Copiar lista de faltantes",
+  "setHint": "Pulsa una carta para leerla. Aquí cuentan todas las impresiones, así que los totales pueden ser menores que en la lista."
  },
  "pt": {
   "collection": "Coleção",
@@ -888,7 +908,7 @@ const TEXT = {
   "colors": "Cores",
   "allRarities": "Todas as raridades",
   "allTypes": "Todos os tipos",
-  "allSets": "Todas as coleções",
+  "allSets": "← Todas as coleções",
   "allCosts": "Qualquer valor de mana",
   "allCopies": "Qualquer quantidade",
   "playset": "4 cópias",
@@ -1049,7 +1069,11 @@ const TEXT = {
   "inBoth": "Cartas em comum: {n}. Abaixo, só as diferenças.",
   "findDeck": "Buscar deck pelo nome",
   "onlyIncomplete": "Só decks incompletos",
-  "noDeck": "Nenhum deck corresponde."
+  "noDeck": "Nenhum deck corresponde.",
+  "onlyMissingCards": "Só cartas com menos de 4 cópias",
+  "setMissing": "Cópias faltando: {n}, em {m} cartas.",
+  "copyMissing": "Copiar lista das faltantes",
+  "setHint": "Clique em uma carta para ler. Aqui contam todas as impressões, então os totais podem ser menores que na lista."
  },
  "ja": {
   "collection": "コレクション",
@@ -1063,7 +1087,7 @@ const TEXT = {
   "colors": "色",
   "allRarities": "全レアリティ",
   "allTypes": "全タイプ",
-  "allSets": "全セット",
+  "allSets": "← すべてのセット",
   "allCosts": "全マナ総量",
   "allCopies": "全枚数",
   "playset": "4枚",
@@ -1224,7 +1248,11 @@ const TEXT = {
   "inBoth": "共通カード：{n}枚。以下は違いのみです。",
   "findDeck": "デッキ名で検索",
   "onlyIncomplete": "不足カードのあるデッキのみ",
-  "noDeck": "該当するデッキはありません。"
+  "noDeck": "該当するデッキはありません。",
+  "onlyMissingCards": "4枚未満のカードのみ",
+  "setMissing": "不足：{n}枚（{m}種類）",
+  "copyMissing": "不足リストをコピー",
+  "setHint": "カードをクリックすると読めます。ここでは全ての版を数えるため、セット一覧より少なくなることがあります。"
  },
  "ko": {
   "collection": "컬렉션",
@@ -1238,7 +1266,7 @@ const TEXT = {
   "colors": "색",
   "allRarities": "모든 희귀도",
   "allTypes": "모든 유형",
-  "allSets": "모든 세트",
+  "allSets": "← 모든 세트",
   "allCosts": "모든 마나 값",
   "allCopies": "모든 장수",
   "playset": "4장",
@@ -1399,6 +1427,10 @@ const TEXT = {
   "inBoth": "공통 카드: {n}장. 아래는 차이점입니다.",
   "findDeck": "덱 이름으로 찾기",
   "onlyIncomplete": "빠진 카드가 있는 덱만",
-  "noDeck": "일치하는 덱이 없습니다."
+  "noDeck": "일치하는 덱이 없습니다.",
+  "onlyMissingCards": "4장 미만인 카드만",
+  "setMissing": "부족: {n}장 ({m}종)",
+  "copyMissing": "부족 목록 복사",
+  "setHint": "카드를 클릭해 읽으세요. 여기서는 모든 인쇄판을 세므로 세트 목록보다 적을 수 있습니다."
  }
 };

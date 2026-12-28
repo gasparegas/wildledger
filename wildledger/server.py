@@ -4,7 +4,7 @@ import json
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urlparse, unquote
 
 from .cards import LANGS
 
@@ -73,6 +73,8 @@ def make_server(app, port: int) -> ThreadingHTTPServer:
                     return self._json(app.card(int(path[10:]), lang))
                 if path == "/api/decks":
                     return self._json(app.decks(lang))
+                if path.startswith("/api/set/"):
+                    return self._json(app.set_cards(unquote(path[9:]), lang))
                 if path == "/api/sets":
                     return self._json(app.sets())
                 if path.startswith("/export/") and path[8:] in ("csv", "xlsx", "json", "txt"):

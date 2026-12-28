@@ -36,6 +36,7 @@ No account, no upload, no third-party Python packages.
 - **Guide**: wildcards, rarity, the Vault and formats in plain words.
 - Interface, card names and card text in English, Italian, French, German,
   Spanish, Portuguese, Japanese and Korean.
+- Open any set and see the cards you are still missing.
 - Which cards to craft first, and a side-by-side comparison of two lists,
   sideboard included.
 - A one-line answer on every deck: what to craft, and whether your wildcards cover it.
