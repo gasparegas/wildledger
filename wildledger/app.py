@@ -1,6 +1,7 @@
 """The data behind every page, gathered from the database, the log and the scan."""
 import os
 import shlex
+from collections import Counter
 import sys
 import time
 from pathlib import Path
@@ -264,6 +265,10 @@ class App:
         result["combined"] = self._with_names(result["combined"], lang)
         for row in result["combined"]["cards"]:
             row["decks"] = result["users"].get(row["key"], [])
+        # A card that several decks use is the safest one to craft.
+        result["combined"]["cards"].sort(key=lambda row: -len(row["decks"]))
+        for step in result["order"]:
+            self._with_names(step, lang)
         del result["users"]
         result["unknown"] = unknown[:20]
         return result
@@ -274,6 +279,25 @@ class App:
         return {"total": sum(wanted.values()), "unknown": unknown,
                 "illegal": self._deck_legality(wanted, library, lang),
                 "missing": self._with_names(library.missing(wanted), lang)}
+
+    def compare(self, first: str, second: str, lang: str) -> dict:
+        library, _ = self._library()
+        lists, unknown = [], []
+        for text in (first, second):
+            zones = []
+            for part in library.split_zones(text):
+                wanted, lost = self._parse(library, part, lang)
+                zones.append(wanted)
+                unknown += lost
+            lists.append(zones)
+        result = library.compare(*lists)
+        for zone in result.values():
+            for row in zone["rows"]:
+                row["name"] = self._describe(row["id"], lang)["name"] if row["id"] else row["key"]
+        result["unknown"] = unknown[:20]
+        result["wildcards"] = [library.missing(dict(Counter(main) + Counter(side)))["wildcards"]
+                               for main, side in lists]
+        return result
 
     def terms(self, lang: str) -> dict:
         return self.db.terms(lang)

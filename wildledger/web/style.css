@@ -151,3 +151,7 @@ button:disabled { opacity: .4; cursor: default; }
 .verdict { font-size: 1.1em; font-weight: 600; }
 .warn { border: 1px solid var(--line); border-left: 4px solid #e0a93e; border-radius: 6px; padding: 8px 12px; max-width: 760px; }
 .verdict .cost { margin-left: 4px; display: inline-flex; vertical-align: middle; }
+.advice { border: 1px solid var(--line); border-radius: 8px; padding: 4px 16px 12px; max-width: 760px; }
+p.advice { padding-top: 12px; }
+.advice li { margin: 4px 0; }
+.paste + .paste { margin-top: 12px; }

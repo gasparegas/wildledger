@@ -42,7 +42,7 @@ class PlanTest(unittest.TestCase):
                              ("never", {"dear": 4})], {"common": 4, "rare": 2, "mythic": 1})
         self.assertEqual(plan["combined"]["wildcards"], {"mythic": 4, "rare": 2, "common": 4})
         self.assertEqual(plan["users"]["shared"], ["big", "small"])
-        self.assertEqual(plan["order"], [{"name": "small", "wildcards": {"rare": 2, "common": 4}},
+        self.assertEqual([{k: step[k] for k in ("name", "wildcards")} for step in plan["order"]], [{"name": "small", "wildcards": {"rare": 2, "common": 4}},
                                          {"name": "big", "wildcards": {"mythic": 1}}])
         self.assertEqual(plan["unreachable"], ["never"])
         self.assertEqual(plan["left"], {"common": 0, "rare": 0, "mythic": 0})
@@ -69,6 +69,27 @@ class RobustnessTest(unittest.TestCase):
         cards = {1: Card(1, "Bolt", "AAA", "1", "common"), 2: Card(2, "Rats", "AAA", "2", "common")}
         library = Library(cards, {1: 1}, frozenset({"rats"}))
         self.assertEqual(library.missing({"bolt": 40, "rats": 9})["wildcards"], {"common": 12})
+
+
+class AdviceTest(unittest.TestCase):
+    cards = {1: Card(1, "Bolt", "AAA", "1", "common"), 2: Card(2, "Titan", "AAA", "2", "mythic")}
+
+    def test_plan_lists_what_to_craft_or_the_closest_deck(self):
+        library = Library(self.cards, {})
+        plan = library.plan([("burn", {"bolt": 4})], {"common": 4})
+        self.assertEqual([(c["key"], c["need"]) for c in plan["order"][0]["cards"]], [("bolt", 4)])
+        self.assertIsNone(plan["closest"])
+        plan = library.plan([("big", {"titan": 4}), ("small", {"titan": 1})], {"common": 4})
+        self.assertEqual(plan["closest"], {"name": "small", "short": {"mythic": 1}})
+
+    def test_compare_keeps_the_sideboard_apart(self):
+        library = Library(self.cards, {1: 2})
+        first = [library.parse_decklist(p)[0] for p in library.split_zones("Deck\n4 Bolt\n\nSideboard\n2 Titan")]
+        second = [library.parse_decklist(p)[0] for p in library.split_zones("4 Bolt\n1 Titan")]
+        result = library.compare(first, second)
+        self.assertEqual(result["main"]["shared"], 4)
+        self.assertEqual([(r["key"], r["a"], r["b"]) for r in result["main"]["rows"]], [("titan", 0, 1)])
+        self.assertEqual([(r["key"], r["a"], r["b"]) for r in result["side"]["rows"]], [("titan", 2, 0)])
 
 
 class ShadowCopyTest(unittest.TestCase):

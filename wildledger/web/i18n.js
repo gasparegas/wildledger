@@ -160,7 +160,18 @@ const TEXT = {
   "openFirst": "Open your {s} packs first: {n} rare and mythic copies are still to be found there.",
   "showUntouched": "Show the {n} sets you have no cards from",
   "gReadT": "How to read a card",
-  "gRead": "Top right is the cost in mana: W white, U blue, B black, R red, G green, a number for mana of any colour. A creature shows two numbers, such as 3/2: the damage it deals (3) and the damage that destroys it (2)."
+  "gRead": "Top right is the cost in mana: W white, U blue, B black, R red, G green, a number for mana of any colour. A creature shows two numbers, such as 3/2: the damage it deals (3) and the damage that destroys it (2).",
+  "adviceFirst": "Craft these to finish “{d}” first",
+  "adviceClosest": "No deck can be finished yet. The closest is “{d}”, short of:",
+  "copyCards": "Copy these cards",
+  "sharedHint": "Cards used by several decks come first: they are the safest to craft.",
+  "compareT": "Compare two lists",
+  "compareHint": "Pick two of your decks or saved lists. To compare a pasted list, save it first.",
+  "listA": "First list",
+  "listB": "Second list",
+  "mainZone": "Main deck",
+  "sameLists": "The two lists are identical.",
+  "inBoth": "Cards in both lists: {n}. Below, only what differs."
  },
  "it": {
   "collection": "Collezione",
@@ -321,7 +332,18 @@ const TEXT = {
   "openFirst": "Apri prima le buste di {s}: lì ti restano {n} copie rare e mitiche da trovare.",
   "showUntouched": "Mostra i {n} set di cui non hai carte",
   "gReadT": "Come si legge una carta",
-  "gRead": "In alto a destra c'è il costo in mana: W bianco, U blu, B nero, R rosso, G verde, un numero per mana di qualsiasi colore. Una creatura ha due numeri, per esempio 3/2: il danno che infligge (3) e quello che la distrugge (2)."
+  "gRead": "In alto a destra c'è il costo in mana: W bianco, U blu, B nero, R rosso, G verde, un numero per mana di qualsiasi colore. Una creatura ha due numeri, per esempio 3/2: il danno che infligge (3) e quello che la distrugge (2).",
+  "adviceFirst": "Crea queste per finire prima “{d}”",
+  "adviceClosest": "Non puoi ancora finire nessun mazzo. Il più vicino è “{d}”, a cui mancano:",
+  "copyCards": "Copia queste carte",
+  "sharedHint": "In cima le carte che servono a più mazzi: sono le più sicure da creare.",
+  "compareT": "Confronta due liste",
+  "compareHint": "Scegli due tra i tuoi mazzi e le liste salvate. Per confrontare una lista incollata, prima salvala.",
+  "listA": "Prima lista",
+  "listB": "Seconda lista",
+  "mainZone": "Mazzo principale",
+  "sameLists": "Le due liste sono identiche.",
+  "inBoth": "Carte in comune: {n}. Sotto, solo le differenze."
  },
  "fr": {
   "collection": "Collection",
@@ -482,7 +504,18 @@ const TEXT = {
   "openFirst": "Ouvrez d'abord vos boosters {s} : {n} rares et mythiques restent à trouver.",
   "showUntouched": "Afficher les {n} extensions sans cartes",
   "gReadT": "Lire une carte",
-  "gRead": "En haut à droite figure le coût en mana : W blanc, U bleu, B noir, R rouge, G vert, un nombre pour du mana de toute couleur. Une créature affiche deux nombres, comme 3/2 : les blessures qu'elle inflige (3) et celles qui la détruisent (2)."
+  "gRead": "En haut à droite figure le coût en mana : W blanc, U bleu, B noir, R rouge, G vert, un nombre pour du mana de toute couleur. Une créature affiche deux nombres, comme 3/2 : les blessures qu'elle inflige (3) et celles qui la détruisent (2).",
+  "adviceFirst": "Créez celles-ci pour terminer « {d} » en premier",
+  "adviceClosest": "Aucun deck ne peut encore être terminé. Le plus proche est « {d} », il manque :",
+  "copyCards": "Copier ces cartes",
+  "sharedHint": "Les cartes utiles à plusieurs decks sont en tête : les plus sûres à créer.",
+  "compareT": "Comparer deux listes",
+  "compareHint": "Choisissez deux decks ou listes enregistrées. Pour une liste collée, enregistrez-la d'abord.",
+  "listA": "Première liste",
+  "listB": "Seconde liste",
+  "mainZone": "Deck principal",
+  "sameLists": "Les deux listes sont identiques.",
+  "inBoth": "Cartes en commun : {n}. Ci-dessous, les différences."
  },
  "de": {
   "collection": "Sammlung",
@@ -643,7 +676,18 @@ const TEXT = {
   "openFirst": "Öffne zuerst deine {s}-Booster: dort fehlen noch {n} seltene und sagenhaft seltene Karten.",
   "showUntouched": "{n} Sets ohne Karten anzeigen",
   "gReadT": "Eine Karte lesen",
-  "gRead": "Oben rechts stehen die Manakosten: W Weiß, U Blau, B Schwarz, R Rot, G Grün, eine Zahl für beliebiges Mana. Eine Kreatur hat zwei Werte, etwa 3/2: ihren Schaden (3) und den Schaden, der sie zerstört (2)."
+  "gRead": "Oben rechts stehen die Manakosten: W Weiß, U Blau, B Schwarz, R Rot, G Grün, eine Zahl für beliebiges Mana. Eine Kreatur hat zwei Werte, etwa 3/2: ihren Schaden (3) und den Schaden, der sie zerstört (2).",
+  "adviceFirst": "Stelle zuerst diese her, um „{d}“ fertigzustellen",
+  "adviceClosest": "Noch kein Deck lässt sich fertigstellen. Am nächsten ist „{d}“, es fehlen:",
+  "copyCards": "Diese Karten kopieren",
+  "sharedHint": "Karten für mehrere Decks stehen oben: sie lohnen sich am sichersten.",
+  "compareT": "Zwei Listen vergleichen",
+  "compareHint": "Wähle zwei Decks oder gespeicherte Listen. Eine eingefügte Liste erst speichern.",
+  "listA": "Erste Liste",
+  "listB": "Zweite Liste",
+  "mainZone": "Hauptdeck",
+  "sameLists": "Die beiden Listen sind identisch.",
+  "inBoth": "Gemeinsame Karten: {n}. Unten nur die Unterschiede."
  },
  "es": {
   "collection": "Colección",
@@ -804,7 +848,18 @@ const TEXT = {
   "openFirst": "Abre primero tus sobres de {s}: quedan {n} raras y míticas por conseguir.",
   "showUntouched": "Ver las {n} colecciones sin cartas",
   "gReadT": "Cómo leer una carta",
-  "gRead": "Arriba a la derecha está el coste de maná: W blanco, U azul, B negro, R rojo, G verde; un número es maná de cualquier color. Una criatura tiene dos números, como 3/2: el daño que hace (3) y el que la destruye (2)."
+  "gRead": "Arriba a la derecha está el coste de maná: W blanco, U azul, B negro, R rojo, G verde; un número es maná de cualquier color. Una criatura tiene dos números, como 3/2: el daño que hace (3) y el que la destruye (2).",
+  "adviceFirst": "Fabrica estas para terminar primero «{d}»",
+  "adviceClosest": "Aún no puedes terminar ningún mazo. El más cercano es «{d}», le faltan:",
+  "copyCards": "Copiar estas cartas",
+  "sharedHint": "Primero las cartas que sirven a varios mazos: son las más seguras.",
+  "compareT": "Comparar dos listas",
+  "compareHint": "Elige dos mazos o listas guardadas. Si pegaste una lista, guárdala primero.",
+  "listA": "Primera lista",
+  "listB": "Segunda lista",
+  "mainZone": "Mazo principal",
+  "sameLists": "Las dos listas son idénticas.",
+  "inBoth": "Cartas en común: {n}. Abajo, solo las diferencias."
  },
  "pt": {
   "collection": "Coleção",
@@ -965,7 +1020,18 @@ const TEXT = {
   "openFirst": "Abra primeiro os boosters de {s}: ainda faltam {n} raras e míticas.",
   "showUntouched": "Mostrar as {n} coleções sem cartas",
   "gReadT": "Como ler uma carta",
-  "gRead": "No canto superior direito está o custo de mana: W branco, U azul, B preto, R vermelho, G verde; um número é mana de qualquer cor. Uma criatura tem dois números, como 3/2: o dano que causa (3) e o que a destrói (2)."
+  "gRead": "No canto superior direito está o custo de mana: W branco, U azul, B preto, R vermelho, G verde; um número é mana de qualquer cor. Uma criatura tem dois números, como 3/2: o dano que causa (3) e o que a destrói (2).",
+  "adviceFirst": "Crie estas para terminar “{d}” primeiro",
+  "adviceClosest": "Nenhum deck pode ser terminado ainda. O mais próximo é “{d}”, faltando:",
+  "copyCards": "Copiar estas cartas",
+  "sharedHint": "Primeiro as cartas usadas em vários decks: são as mais seguras.",
+  "compareT": "Comparar duas listas",
+  "compareHint": "Escolha dois decks ou listas salvas. Uma lista colada precisa ser salva antes.",
+  "listA": "Primeira lista",
+  "listB": "Segunda lista",
+  "mainZone": "Deck principal",
+  "sameLists": "As duas listas são idênticas.",
+  "inBoth": "Cartas em comum: {n}. Abaixo, só as diferenças."
  },
  "ja": {
   "collection": "コレクション",
@@ -1126,7 +1192,18 @@ const TEXT = {
   "openFirst": "まず{s}のパックを開けましょう。レアと神話レアがあと{n}枚あります。",
   "showUntouched": "所持していない{n}セットを表示",
   "gReadT": "カードの読み方",
-  "gRead": "右上はマナ・コストです。Wは白、Uは青、Bは黒、Rは赤、Gは緑、数字は好きな色のマナ。クリーチャーの3/2は、与えるダメージが3、2点のダメージで破壊されることを示します。"
+  "gRead": "右上はマナ・コストです。Wは白、Uは青、Bは黒、Rは赤、Gは緑、数字は好きな色のマナ。クリーチャーの3/2は、与えるダメージが3、2点のダメージで破壊されることを示します。",
+  "adviceFirst": "まず「{d}」を完成させるために作成",
+  "adviceClosest": "まだ完成できるデッキはありません。最も近いのは「{d}」で、不足分：",
+  "copyCards": "このカードをコピー",
+  "sharedHint": "複数のデッキで使うカードが先頭です。作成して損しにくいカードです。",
+  "compareT": "2つのリストを比較",
+  "compareHint": "デッキか保存したリストを2つ選びます。貼り付けたリストは先に保存してください。",
+  "listA": "1つ目のリスト",
+  "listB": "2つ目のリスト",
+  "mainZone": "メインデッキ",
+  "sameLists": "2つのリストは同じです。",
+  "inBoth": "共通カード：{n}枚。以下は違いのみです。"
  },
  "ko": {
   "collection": "컬렉션",
@@ -1287,6 +1364,17 @@ const TEXT = {
   "openFirst": "{s} 팩부터 여세요. 레어와 미식레어가 {n}장 남아 있습니다.",
   "showUntouched": "보유 카드가 없는 세트 {n}개 보기",
   "gReadT": "카드 읽는 법",
-  "gRead": "오른쪽 위는 마나 비용입니다. W 백, U 청, B 흑, R 적, G 녹, 숫자는 아무 색 마나. 생물의 3/2는 주는 피해 3, 2의 피해를 받으면 파괴된다는 뜻입니다."
+  "gRead": "오른쪽 위는 마나 비용입니다. W 백, U 청, B 흑, R 적, G 녹, 숫자는 아무 색 마나. 생물의 3/2는 주는 피해 3, 2의 피해를 받으면 파괴된다는 뜻입니다.",
+  "adviceFirst": "먼저 “{d}” 완성에 필요한 카드",
+  "adviceClosest": "아직 완성할 수 있는 덱이 없습니다. 가장 가까운 덱은 “{d}”이며 부족한 것:",
+  "copyCards": "이 카드 복사",
+  "sharedHint": "여러 덱에 쓰이는 카드가 먼저 나옵니다. 가장 안전한 선택입니다.",
+  "compareT": "두 목록 비교",
+  "compareHint": "덱이나 저장한 목록 두 개를 고르세요. 붙여넣은 목록은 먼저 저장하세요.",
+  "listA": "첫 번째 목록",
+  "listB": "두 번째 목록",
+  "mainZone": "메인 덱",
+  "sameLists": "두 목록이 같습니다.",
+  "inBoth": "공통 카드: {n}장. 아래는 차이점입니다."
  }
 };

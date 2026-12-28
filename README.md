@@ -36,6 +36,8 @@ No account, no upload, no third-party Python packages.
 - **Guide**: wildcards, rarity, the Vault and formats in plain words.
 - Interface, card names and card text in English, Italian, French, German,
   Spanish, Portuguese, Japanese and Korean.
+- Which cards to craft first, and a side-by-side comparison of two lists,
+  sideboard included.
 - A one-line answer on every deck: what to craft, and whether your wildcards cover it.
 - Move between cards with the arrow keys, press / to search; the page tells
   you when a new scan is ready.

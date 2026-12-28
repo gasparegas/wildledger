@@ -141,6 +141,20 @@ class Library:
                 return set(chosen)
             chosen.append(min(options)[1])
 
+    def _closest(self, targets: list, wildcards: dict):
+        """The deck that needs the fewest wildcards you do not have, rarest first."""
+        options = []
+        for index, (name, wanted) in enumerate(targets):
+            cost = self.missing(wanted)["wildcards"]
+            short = {r: n - wildcards.get(r, 0) for r, n in cost.items() if n > wildcards.get(r, 0)}
+            if short:
+                order = tuple(short.get(r, 0) for r in ("unknown", "mythic", "rare", "uncommon", "common"))
+                options.append((order, index, name, short))
+        if not options:
+            return None
+        _, _, name, short = min(options)
+        return {"name": name, "short": short}
+
     def plan(self, targets: list, wildcards: dict) -> dict:
         """targets: [(name, wanted)]. A crafted card serves every deck that uses it.
 
@@ -167,19 +181,22 @@ class Library:
                     if extra > 0:
                         cost[card["rarity"]] += extra
                         crafted[card["key"]] = target
+                missing = {c["key"]: c for c in self.missing(wanted)["cards"]}
+                cards = [{**missing[key], "need": target - have[key]} for key, target in crafted.items()]
                 if all(n <= left[rarity] for rarity, n in cost.items()):
                     # Spare the rarest wildcards first.
                     price = tuple(cost[r] for r in ("unknown", "mythic", "rare", "uncommon", "common"))
-                    options.append((price, index, cost, crafted))
+                    options.append((price, index, cost, crafted, cards))
             if not options:
                 break
-            _, index, cost, crafted = min(options)
-            order.append({"name": waiting.pop(index)[0], "wildcards": dict(+cost)})
+            _, index, cost, crafted, cards = min(options, key=lambda o: o[:2])
+            order.append({"name": waiting.pop(index)[0], "wildcards": dict(+cost), "cards": cards})
             left -= cost
             for key, qty in crafted.items():
                 have[key] = qty
         total = self.missing(dict(combined))
-        return {"combined": total, "users": users, "order": order,
+        return {"closest": None if order else self._closest(targets, wildcards),
+                "combined": total, "users": users, "order": order,
                 "unreachable": [name for i, (name, _) in enumerate(targets) if i not in chosen],
                 "left": {rarity: left[rarity] for rarity in wildcards}}
 
@@ -191,6 +208,21 @@ class Library:
                 if card:
                     wanted[name_key(card.name)] += qty
         return dict(wanted)
+
+    @staticmethod
+    def split_zones(text: str) -> tuple:
+        """The text of a list as (everything else, sideboard)."""
+        main, side = [], []
+        target = main
+        for line in text.splitlines():
+            bare = line.strip().casefold().rstrip(":")
+            if bare in SIDE_HEADERS:
+                target = side
+                continue
+            if bare in MAIN_HEADERS:
+                target = main
+            target.append(line)
+        return "\n".join(main), "\n".join(side)
 
     def parse_decklist(self, text: str, *localized: dict) -> tuple:
         """Read an Arena-style list. Returns (wanted, lines not understood)."""
@@ -216,6 +248,19 @@ class Library:
             digits = match.group(1).lstrip("0")[:6] or "0"
             wanted[key] = min(wanted[key] + int(digits), MOST_COPIES)
         return dict(wanted), unknown
+
+    def compare(self, first: tuple, second: tuple) -> dict:
+        """first, second: (main, side) wanted dicts. Rows are the cards that differ."""
+        zones = {}
+        for zone, a, b in zip(("main", "side"), first, second):
+            rows = []
+            for key in sorted(set(a) | set(b)):
+                if a.get(key, 0) != b.get(key, 0):
+                    card = self.cheapest(key)
+                    rows.append({"key": key, "id": card.id if card else None, "a": a.get(key, 0),
+                                 "b": b.get(key, 0), "have": self.owned[key]})
+            zones[zone] = {"rows": rows, "shared": sum((Counter(a) & Counter(b)).values())}
+        return zones
 
     def set_completion(self) -> list:
         sets = {}

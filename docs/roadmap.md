@@ -28,7 +28,6 @@ of your collection.
 
 ## Later ideas
 - Read collections of accounts that only have Brawl or starter decks.
-- Read a deck's sideboard separately and compare two lists card by card.
 
 ## Not planned
 Overlay, match tracking, draft assistant, accounts, scraping deck sites.

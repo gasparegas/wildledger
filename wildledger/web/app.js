@@ -444,6 +444,50 @@ function savedSection(input) {
   return { box, draw };
 }
 
+function compareResult(answer, names) {
+  const zone = (key, title) => answer[key].rows.length ? [el("h4", {}, title),
+    table(el("thead", {}, el("tr", {}, heading(t("card")), heading(names[0], true), heading(names[1], true), heading(t("have"), true))),
+      el("tbody", {}, answer[key].rows.map(c => el("tr", {},
+        el("th", { scope: "row" }, c.id ? el("button", { class: "link", onclick: () => openCard(c.id) }, c.name) : c.name),
+        [c.a, c.b, c.have].map(n => el("td", { class: "num" }, String(n)))))))] : [];
+  const same = !answer.main.rows.length && !answer.side.rows.length;
+  return [
+    answer.unknown.length ? el("p", { class: "warn", role: "alert" }, `${t("unknown")} ${answer.unknown.join("; ")}`) : "",
+    el("p", { class: "verdict" }, same ? t("sameLists") : t("inBoth", { n: answer.main.shared + answer.side.shared })),
+    el("ul", { class: "formats" }, answer.wildcards.map((w, i) => el("li", {}, el("strong", {}, names[i]), " ",
+      Object.keys(w).length ? costs(w) : t("complete")))),
+    ...zone("main", t("mainZone")), ...zone("side", "Sideboard")].filter(Boolean);
+}
+
+function compareSection(decks) {
+  const result = el("div", { "aria-live": "polite" });
+  const picked = ["", ""];
+  let choices = [], turn = 0;
+  async function draw() {
+    const mine = ++turn, lists = picked.map(key => choices.find(c => c.key === key));
+    if (!lists[0] || !lists[1]) return result.replaceChildren();
+    try {
+      const answer = await api("/api/compare", { method: "POST", headers: { "Content-Type": "application/json" },
+                                                 body: JSON.stringify({ a: lists[0].text, b: lists[1].text }) });
+      if (mine === turn) result.replaceChildren(...compareResult(answer, lists.map(l => l.name)));
+    } catch { if (mine === turn) result.replaceChildren(el("p", { role: "alert" }, t("failed"))); }
+  }
+  const bar = el("div", { class: "bar" });
+  // Lists saved while the page is open join the menus when the section is opened.
+  function fill() {
+    choices = [...savedLists().map(l => ({ key: `list:${l.name}`, name: l.name, text: l.text })),
+               ...decks.map(d => ({ key: `deck:${d.id}`, name: d.name, text: d.list }))];
+    bar.replaceChildren(...["listA", "listB"].map((label, i) => select(t(label),
+      [["", t(label)], ...choices.map(c => [c.key, c.name])],
+      choices.some(c => c.key === picked[i]) ? picked[i] : "", value => { picked[i] = value; draw(); })));
+    draw();
+  }
+  const section = el("details", { class: "paste" }, el("summary", {}, t("compareT")),
+    el("p", { class: "muted" }, t("compareHint")), bar, result);
+  section.addEventListener("toggle", () => { if (section.open) fill(); });
+  return section;
+}
+
 async function decksPage() {
   const decks = await load("decks");
   const result = el("div", { "aria-live": "polite" });
@@ -479,7 +523,7 @@ async function decksPage() {
     el("summary", {}, t("paste")),
     el("label", { for: "list", class: "muted" }, t("pasteHint")), input, button, result,
     el("h3", {}, t("savedLists")), el("p", { class: "muted" }, t("savedHint")), saved.box);
-  return [paste, el("h3", {}, t("yourDecks")),
+  return [paste, compareSection(decks), el("h3", {}, t("yourDecks")),
           decks.length ? el("div", {}, decks.map(deckRow)) : el("p", {}, t("noLog"))];
 }
 
@@ -491,7 +535,15 @@ function planResult(plan) {
   const unread = plan.unknown.length ? el("p", { role: "alert" }, `${t("unknown")} ${plan.unknown.join("; ")}`) : "";
   const rarities = RARITY.slice(1).filter(r => need[r]);
   if (!rarities.length) return [unread, unread ? "" : el("p", {}, t("complete"))];
-  return [unread, verdict(need),
+  const first = plan.order.find(step => step.cards.length);
+  const advice = first ? el("section", { class: "advice" },
+      el("h3", {}, t("adviceFirst", { d: first.name })),
+      el("ul", {}, first.cards.map(c => el("li", {}, `${c.need} × `,
+        el("button", { class: "link", onclick: () => openCard(c.id) }, c.name), " ",
+        el("span", { class: `gem ${c.rarity}` }, t(c.rarity))))),
+      copyButton(t("copyCards"), first.cards.map(c => `${c.need} ${c.english}`).join("\n")))
+    : plan.closest ? el("p", { class: "advice" }, t("adviceClosest", { d: plan.closest.name }), " ", costs(plan.closest.short)) : "";
+  return [unread, verdict(need), advice,
     table(el("thead", {}, el("tr", {}, heading(t("rarity")), heading(t("needed"), true),
         heading(t("youHave"), true), heading(t("need"), true))),
       el("tbody", {}, rarities.map(r => el("tr", {},
@@ -504,7 +556,7 @@ function planResult(plan) {
           Object.keys(step.wildcards).length ? costs(step.wildcards) : el("span", { class: "muted" }, t("complete")))))
       : el("p", {}, t("planNone")),
     plan.unreachable.length ? el("p", { class: "muted" }, `${t("planBlocked")}: ${plan.unreachable.join(", ")}`) : "",
-    el("h3", {}, t("toMake")),
+    el("h3", {}, t("toMake")), el("p", { class: "muted" }, t("sharedHint")),
     table(el("thead", {}, el("tr", {}, heading(t("card")), heading(t("rarity")), heading(t("need"), true),
         heading(t("usedBy")))),
       el("tbody", {}, plan.combined.cards.map(c => el("tr", {},
