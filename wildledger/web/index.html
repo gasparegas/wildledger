@@ -7,14 +7,24 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<a id="skip" class="skip" href="#collection">Skip to content</a>
 <header>
   <h1>Wildledger</h1>
-  <nav id="tabs"></nav>
+  <nav id="tabs">
+    <a href="#collection" data-page="collection"></a>
+    <a href="#decks" data-page="decks"></a>
+    <a href="#sets" data-page="sets"></a>
+    <a href="#export" data-page="export"></a>
+    <a href="#guide" data-page="guide"></a>
+  </nav>
   <div id="purse"></div>
-  <select id="lang" aria-label="Language"></select>
+  <select id="lang"></select>
 </header>
-<main id="page"></main>
+<main id="page" tabindex="-1"></main>
 <footer id="notice"></footer>
+<dialog id="card" aria-labelledby="card-name"></dialog>
+<script src="/i18n.js"></script>
+<script src="/search.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

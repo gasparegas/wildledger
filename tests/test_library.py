@@ -6,6 +6,7 @@ from pathlib import Path
 
 from tests.helpers import make_database
 from wildledger import export
+from wildledger.app import mana_from
 from wildledger.cards import CardDatabase, name_key, parse_cost
 from wildledger.library import Library, load_collection, save_collection
 
@@ -20,6 +21,23 @@ class CardsTest(unittest.TestCase):
         db = CardDatabase(make_database())
         self.assertEqual(db.cards[101].colors, ("B",))
         self.assertEqual(db.localized("it")[101], "Sangue Squisito")
+
+
+class TextTest(unittest.TestCase):
+    def test_rules_and_official_terms(self):
+        db = CardDatabase(make_database())
+        self.assertIn("perde punti vita", db.all_rules("it")[101])
+        self.assertEqual(db.all_rules("en")[102], "{T}: Add {W}.")
+        terms = db.terms("it")
+        self.assertEqual((terms["colors"]["B"], terms["types"]["enchantment"]), ("Nero", "Incantesimo"))
+
+
+class ManaTest(unittest.TestCase):
+    def test_colors_a_land_produces(self):
+        self.assertEqual(mana_from("Swamp", ""), "B")
+        self.assertEqual(mana_from("Triome", "{T}: Add {B}.\n{T}: Add {G} or {W}."), "WBG")
+        self.assertEqual(mana_from("Plaza", "{T}: Add one mana of any color."), "WUBRG")
+        self.assertEqual(mana_from("Spell", "Destroy target {B} permanent."), "")
 
 
 class LibraryTest(unittest.TestCase):

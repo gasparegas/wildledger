@@ -9,10 +9,12 @@ from .cards import LANGS
 WEB = Path(__file__).parent / "web"
 STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
           "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+          "/i18n.js": ("i18n.js", "text/javascript; charset=utf-8"),
+          "/search.js": ("search.js", "text/javascript; charset=utf-8"),
           "/style.css": ("style.css", "text/css; charset=utf-8")}
 MAX_BODY = 100_000
 CSP = ("default-src 'self'; img-src 'self' https://api.scryfall.com https://cards.scryfall.io; "
-       "frame-ancestors 'none'")
+       "connect-src 'self' https://api.scryfall.com; frame-ancestors 'none'")
 
 
 def make_server(app, port: int) -> ThreadingHTTPServer:
@@ -57,6 +59,12 @@ def make_server(app, port: int) -> ThreadingHTTPServer:
                     return self._json(app.summary())
                 if path == "/api/cards":
                     return self._json(app.collection(lang))
+                if path == "/api/terms":
+                    return self._json(app.terms(lang))
+                if path.startswith("/api/card/") and path[10:].isdigit():
+                    if int(path[10:]) not in app.db.cards:
+                        return self._json({"error": "not found"}, 404)
+                    return self._json(app.card(int(path[10:]), lang))
                 if path == "/api/decks":
                     return self._json(app.decks(lang))
                 if path == "/api/sets":

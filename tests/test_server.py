@@ -58,6 +58,11 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(result["missing"]["wildcards"], {"rare": 3})
         self.assertIn("Sangue Squisito", self.get("/export/csv?lang=it").decode("utf-8-sig"))
 
+    def test_card_detail(self):
+        card = json.loads(self.get("/api/card/101?lang=it"))
+        self.assertEqual((card["name"], card["owned"], card["cheapest"]), ("Sangue Squisito", 1, "rare"))
+        self.assertEqual(card["faces"][0]["type_line"], "Incantesimo")
+
     def test_rejects_foreign_host_and_form_posts(self):
         for path, data, headers in (("/api/summary", None, {"Host": "evil.example"}),
                                     ("/api/analyze", b"{}", {"Content-Type": "text/plain"})):

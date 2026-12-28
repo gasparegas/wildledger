@@ -12,14 +12,19 @@ No account, no upload, no third-party Python packages.
 
 ## What you get
 
-- **Collection**: card grid with images, search in your language, filters by
-  colour, rarity, type and set.
-- **Decks**: your own decks, plus "paste a list" to see the missing cards and
-  wildcards by rarity.
+- **Collection**: every card you own, with images, filters and an advanced
+  search (`t:creature o:draw r:rare c:wu mv<=2 q<4`). Open a card for its full
+  text, printings and the wildcards needed to complete four copies.
+- **Decks**: mana curve, colour sources, opening-hand odds, a sample hand, and
+  "paste a list" to see what you are missing.
 - **Sets**: how much of each set you own.
 - **Export**: Excel (`.xlsx`), CSV, JSON and deck-builder text.
-- Card names in English, Italian, French, German, Spanish, Portuguese,
-  Japanese and Korean. The interface is in English and Italian.
+- **Guide**: wildcards, rarity, the Vault and formats in plain words.
+- Interface, card names and card text in English, Italian, French, German,
+  Spanish, Portuguese, Japanese and Korean.
+- Usable with a keyboard and a screen reader; nothing is shown by colour alone.
+
+See [the roadmap](docs/roadmap.md) for what comes next.
 
 ## Requirements
 
@@ -67,6 +72,7 @@ Your data is stored in `~/Library/Application Support/Wildledger` (macOS) or
 
 ```bash
 python3 -m unittest
+node tests/test_search.js
 ```
 
 ## Credits and legal

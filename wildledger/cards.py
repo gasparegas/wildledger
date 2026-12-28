@@ -25,12 +25,26 @@ class Card:
     cost: str = ""
     cmc: int = 0
     primary: bool = True
+    power: str = ""
+    toughness: str = ""
+    abilities: tuple = ()  # text ids of the rules text, in order
+    type_texts: tuple = ()  # text ids of the type and subtype
+    faces: tuple = ()  # ids of the other faces
 
 
 def name_key(name: str) -> str:
     """Match a card across printings: front face, without the rebalanced mark."""
     front = name.split(" //")[0].strip()
     return (front[2:] if front.startswith("A-") else front).casefold()
+
+
+def clean(text: str) -> str:
+    """Readable rules text: {oT} becomes {T}, markup and engine notes go."""
+    if not text or text.startswith("#"):
+        return ""
+    text = re.sub(r"<[^>]+>", "", text)
+    return re.sub(r"\{((?:o[^o{}]+)+)\}",
+                  lambda m: "".join("{%s}" % s.strip("()") for s in m.group(1).split("o") if s), text)
 
 
 def parse_cost(text: str) -> tuple:
@@ -55,12 +69,14 @@ class CardDatabase:
         try:
             rows = con.execute(
                 "SELECT GrpId, TitleId, ExpansionCode, CollectorNumber, Rarity, "
-                "Colors, Types, OldSchoolManaText, IsPrimaryCard "
+                "Colors, Types, OldSchoolManaText, IsPrimaryCard, Power, Toughness, "
+                "AbilityIds, TypeTextId, SubtypeTextId, LinkedFaceGrpIds "
                 "FROM Cards WHERE IsToken = 0").fetchall()
         finally:
             con.close()
         cards = {}
-        for grp, title, code, number, rarity, colors, types, mana, primary in rows:
+        for (grp, title, code, number, rarity, colors, types, mana, primary, power,
+             toughness, abilities, type_text, subtype_text, faces) in rows:
             name = english.get(title)
             if not name:
                 continue
@@ -69,7 +85,10 @@ class CardDatabase:
                 grp, name, code or "", number or "", RARITIES.get(rarity, ""),
                 tuple(COLORS[c] for c in (colors or "").split(",") if c in COLORS),
                 tuple(TYPES[t] for t in (types or "").split(",") if t in TYPES),
-                cost, cmc, bool(primary))
+                cost, cmc, bool(primary), power or "", toughness or "",
+                tuple(int(a.split(":")[1]) for a in (abilities or "").split(",") if ":" in a),
+                (type_text or 0, subtype_text or 0),
+                tuple(int(f) for f in str(faces or "").split(",") if f.isdigit()))
         return cards
 
     def names(self, lang: str, cache: bool = True) -> dict:
@@ -88,6 +107,39 @@ class CardDatabase:
         if cache:
             self._names[lang] = names
         return names
+
+    def texts(self, ids, lang: str) -> dict:
+        """Text id -> cleaned text in the given language."""
+        ids = [i for i in set(ids) if i]
+        con = self._connect()
+        try:
+            rows = con.execute(
+                f"SELECT LocId, Loc FROM Localizations_{LANGS[lang]} WHERE LocId IN "
+                f"({','.join('?' * len(ids))}) ORDER BY Formatted DESC", ids).fetchall()
+        finally:
+            con.close()
+        return {loc_id: clean(text) for loc_id, text in rows}
+
+    def all_rules(self, lang: str) -> dict:
+        """GrpId -> the whole rules text, for searching."""
+        texts = self.texts([i for c in self.cards.values() for i in c.abilities], lang)
+        return {c.id: "\n".join(filter(None, (texts.get(i) for i in c.abilities)))
+                for c in self.cards.values()}
+
+    def terms(self, lang: str) -> dict:
+        """Official names of colours and card types, as Arena writes them."""
+        con = self._connect()
+        try:
+            rows = con.execute(
+                f"SELECT e.Type, e.Value, l.Loc FROM Enums e JOIN Localizations_{LANGS[lang]} l "
+                "ON l.LocId = e.LocId WHERE e.Type IN ('CardColor', 'CardType') "
+                "ORDER BY l.Formatted DESC").fetchall()
+        finally:
+            con.close()
+        found = {(kind, str(value)): re.sub(r"<[^>]+>", "", text) for kind, value, text in rows}
+        return {"colors": {letter: found.get(("CardColor", n), letter)
+                           for n, letter in [("0", "C"), *COLORS.items()]},
+                "types": {name: found.get(("CardType", n), name) for n, name in TYPES.items()}}
 
     def localized(self, lang: str) -> dict:
         """GrpId -> card name in the given language."""

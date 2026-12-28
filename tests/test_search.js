@@ -1,0 +1,11 @@
+// node tests/test_search.js
+const assert = require("node:assert");
+const { matcher } = require("../wildledger/web/search.js");
+
+const card = { name: "Sangue Squisito", english: "Exquisite Blood", text: "Whenever an opponent loses life",
+  types: ["enchantment"], rarity: "rare", set: "JMP", colors: ["B"], cmc: 5, count: 4 };
+const yes = ["", "blood", "squisito", "t:ench", "t:incant", "o:\"loses life\"", "r:r", "s:jmp", "c:b", "mv>=5", "q=4", "-t:creature r:rare"];
+const no = ["goblin", "t:creature", "r:common", "c:wb", "mv<5", "q<4", "-c:b"];
+for (const q of yes) assert.ok(matcher(q, { enchantment: "Incantesimo" })(card), q);
+for (const q of no) assert.ok(!matcher(q)(card), q);
+console.log("search ok");
