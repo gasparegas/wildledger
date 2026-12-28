@@ -21,6 +21,10 @@ pub trait Memory {
     fn regions(&self) -> Vec<(u64, u64)>;
     /// Empty when the memory cannot be read.
     fn read(&self, address: u64, length: u64) -> Vec<u8>;
+    /// False once the game has quit: whatever was read is then incomplete.
+    fn alive(&self) -> bool {
+        true
+    }
 }
 
 pub struct Request {
@@ -216,7 +220,11 @@ pub fn run(input: &Path, open: impl FnOnce() -> Result<Box<dyn Memory>, &'static
         Ok(memory) => memory,
         Err(code) => return failed(code),
     };
-    match find_collection(memory.as_ref(), &request) {
+    let found = find_collection(memory.as_ref(), &request);
+    if !memory.alive() {
+        return failed("arena_not_running");
+    }
+    match found {
         None => failed("not_found"),
         Some(found) => {
             let counts: Map<String, Value> = found.counts.iter().map(|(i, q)| (i.to_string(), q.into())).collect();

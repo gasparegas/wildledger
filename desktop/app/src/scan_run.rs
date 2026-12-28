@@ -77,8 +77,20 @@ fn counts(answer: &str) -> Result<CardCounts, String> {
         .ok_or("scan_failed".into())
 }
 
+/// Looking needs no rights, so it is done before asking for any.
+pub fn arena_running() -> bool {
+    if cfg!(target_os = "macos") {
+        Command::new("/usr/bin/pgrep").args(["-x", "MTGA"]).status().is_ok_and(|s| s.success())
+    } else {
+        true // Windows asks for nothing: the scan itself reports a closed game.
+    }
+}
+
 /// Hand `input` to the scan and read back what it found.
-pub fn collect(input: &Value, run: impl FnOnce(&Path) -> Result<String, String>) -> Result<CardCounts, String> {
+pub fn collect(input: &Value, running: bool, run: impl FnOnce(&Path) -> Result<String, String>) -> Result<CardCounts, String> {
+    if !running {
+        return Err("arena_not_running".into());
+    }
     let (_guard, path) = private_file(input.to_string().as_bytes()).map_err(|_| "scan_failed")?;
     counts(&run(&path)?)
 }
@@ -87,6 +99,12 @@ pub fn collect(input: &Value, run: impl FnOnce(&Path) -> Result<String, String>)
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn no_password_is_asked_when_arena_is_closed() {
+        let failed = collect(&json!({}), false, |_| unreachable!("would ask for the password"));
+        assert_eq!(failed.unwrap_err(), "arena_not_running");
+    }
 
     #[test]
     fn odd_paths_stay_single_arguments() {
@@ -103,7 +121,7 @@ mod tests {
     #[test]
     fn the_input_is_private_and_removed() {
         let mut seen = PathBuf::new();
-        let failed = collect(&json!({"a": 1}), |path| {
+        let failed = collect(&json!({"a": 1}), true, |path| {
             seen = path.to_path_buf();
             #[cfg(unix)]
             {
@@ -118,7 +136,7 @@ mod tests {
 
     #[test]
     fn only_a_real_answer_becomes_a_collection() {
-        let answer = |text: &str| collect(&json!({}), |_| Ok(text.to_string()));
+        let answer = |text: &str| collect(&json!({}), true, |_| Ok(text.to_string()));
         assert_eq!(answer(r#"{"ok":true,"counts":{"7":4}}"#).unwrap()[&7], 4);
         assert_eq!(answer(r#"{"ok":false,"error":"arena_not_running"}"#).unwrap_err(), "arena_not_running");
         for bad in ["", "boom", r#"{"ok":false,"error":"<b>"}"#, r#"{"ok":true,"counts":{}}"#,

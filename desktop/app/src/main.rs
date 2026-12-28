@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod scan_run;
+mod slot;
 mod store;
 
 use serde_json::Value;
@@ -10,24 +11,19 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use tauri::State;
 use tauri_plugin_dialog::DialogExt;
-use wildledger_core::{paths, CardDatabase, Engine, Error};
+use wildledger_core::{paths, Engine, Error};
 
 #[derive(Default)]
 struct Shared {
-    engine: Mutex<Option<Engine>>,
+    engine: Mutex<slot::Slot>,
     scanning: AtomicBool,
 }
 
 impl Shared {
-    /// Opened on first use, so that installing Arena later needs no restart.
+    /// Opened on first use, and again after Arena updates its cards.
     fn engine<T>(&self, work: impl FnOnce(&mut Engine) -> Result<T, Error>) -> Result<T, String> {
         let mut slot = self.engine.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-        if slot.is_none() {
-            let database = paths::card_database().ok_or("no_database")?;
-            let database = CardDatabase::open(&database).map_err(|_| "no_database")?;
-            *slot = Some(Engine::new(database, paths::log_dir(), paths::data_dir()));
-        }
-        work(slot.as_mut().expect("opened above")).map_err(|e| e.to_string())
+        work(slot.engine(paths::card_database())?).map_err(|e| e.to_string())
     }
 }
 
@@ -75,7 +71,7 @@ fn scan(shared: &Shared, prompt: &str) -> Result<Value, String> {
     let program = scan_program()?;
     // The engine is not held while the person types the password and the scan runs.
     let input = shared.engine(|engine| Ok(engine.scan_input()))?.ok_or("no_decks")?;
-    let counts = scan_run::collect(&input, |file| scan_run::start(&program, file, prompt))?;
+    let counts = scan_run::collect(&input, scan_run::arena_running(), |file| scan_run::start(&program, file, prompt))?;
     shared.engine(|engine| engine.save_scan(&counts))
 }
 

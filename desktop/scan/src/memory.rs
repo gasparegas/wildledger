@@ -37,6 +37,13 @@ mod system {
 
     struct Mac {
         task: u32,
+        pid: i32,
+    }
+
+    fn arena_pid() -> Option<i32> {
+        // Full path: this runs as administrator, so nothing may come from PATH.
+        let found = Command::new("/usr/bin/pgrep").args(["-x", "MTGA"]).output().ok()?;
+        String::from_utf8_lossy(&found.stdout).split_whitespace().next()?.parse().ok()
     }
 
     impl Memory for Mac {
@@ -60,6 +67,10 @@ mod system {
             }
         }
 
+        fn alive(&self) -> bool {
+            arena_pid() == Some(self.pid)
+        }
+
         fn read(&self, address: u64, length: u64) -> Vec<u8> {
             in_pieces(address, length, &|address, length| {
                 let (mut data, mut count) = (0usize, 0u32);
@@ -78,16 +89,13 @@ mod system {
     }
 
     pub fn open_arena() -> Result<Box<dyn Memory>, &'static str> {
-        // Full path: this runs as administrator, so nothing may come from PATH.
-        let found = Command::new("/usr/bin/pgrep").args(["-x", "MTGA"]).output().map_err(|_| "arena_not_running")?;
-        let pid: i32 = String::from_utf8_lossy(&found.stdout).split_whitespace().next()
-            .and_then(|p| p.parse().ok()).ok_or("arena_not_running")?;
+        let pid = arena_pid().ok_or("arena_not_running")?;
         let mut task = 0;
         // SAFETY: `task` is a live local.
         if unsafe { task_for_pid(mach_task_self_, pid, &mut task) } != 0 {
             return Err("no_access");
         }
-        Ok(Box::new(Mac { task }))
+        Ok(Box::new(Mac { task, pid }))
     }
 }
 
@@ -114,6 +122,7 @@ mod system {
     extern "system" {
         fn OpenProcess(access: u32, inherit: i32, pid: u32) -> *mut c_void;
         fn VirtualQueryEx(process: *mut c_void, address: usize, info: *mut RegionInfo, size: usize) -> usize;
+        fn GetExitCodeProcess(process: *mut c_void, code: *mut u32) -> i32;
         fn ReadProcessMemory(process: *mut c_void, address: usize, buffer: *mut u8, size: usize, read: *mut usize) -> i32;
     }
 
@@ -136,6 +145,12 @@ mod system {
                 address = info.base + info.size;
             }
             out
+        }
+
+        fn alive(&self) -> bool {
+            let mut code = 0;
+            // SAFETY: `code` is a live local. 259 means the process has not exited.
+            unsafe { GetExitCodeProcess(self.handle, &mut code) != 0 && code == 259 }
         }
 
         fn read(&self, address: u64, length: u64) -> Vec<u8> {

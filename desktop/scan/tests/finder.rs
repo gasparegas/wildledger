@@ -75,3 +75,31 @@ fn input_that_is_not_a_request_is_refused() {
     }
     assert_eq!(run(&dir, || unreachable!())["error"], "bad_input");
 }
+
+/// Arena quits after the first block was read: what was seen is only part of it.
+#[test]
+fn a_game_that_dies_halfway_gives_no_collection() {
+    struct Dying(Fake);
+    impl Memory for Dying {
+        fn regions(&self) -> Vec<(u64, u64)> {
+            self.0.regions()
+        }
+        fn read(&self, at: u64, len: u64) -> Vec<u8> {
+            if at == 0x1000 { self.0.read(at, len) } else { Vec::new() }
+        }
+        fn alive(&self) -> bool {
+            false
+        }
+    }
+    let dir = std::env::temp_dir().join(format!("wl-dying-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let input = dir.join("in.json");
+    let known: Vec<u32> = (1000..2000).collect();
+    let refs: serde_json::Map<_, _> = (1000..1040).map(|i| (i.to_string(), serde_json::json!([4, 1]))).collect();
+    let search: Vec<u32> = (1000..1010).collect();
+    std::fs::write(&input, serde_json::json!({"known": known, "search": search, "refs": refs}).to_string()).unwrap();
+    let decks = words((1000..1220).map(|id| (id, 4)), 2);
+    let fake = Fake(vec![(0x1000, decks), (0x2000000, words(owned(), 2))]);
+    let answer = run(&input, || Ok(Box::new(Dying(fake))));
+    assert_eq!(answer, serde_json::json!({"ok": false, "error": "arena_not_running"}));
+}

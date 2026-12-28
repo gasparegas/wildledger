@@ -14,12 +14,15 @@ const KEPT = ["lists", "plan", "seen"];
 // Saved lists and choices: the app also keeps them in a file next to the collection.
 function keep(name, value) {
   localStorage.setItem(name, value);
-  desktop?.invoke("store_set", { name, value }).catch(() => {});
+  desktop?.invoke("store_set", { name, value }).catch(() => toast(t("errFailed")));
 }
 async function recall() {
   for (const name of desktop ? KEPT : []) {
     const value = await desktop.invoke("store_get", { name }).catch(() => null);
-    value === null ? localStorage.removeItem(name) : localStorage.setItem(name, value);
+    const kept = localStorage.getItem(name);
+    if (value !== null) localStorage.setItem(name, value);
+    // No readable file: keep this copy and write it again.
+    else if (kept !== null) keep(name, kept);
   }
 }
 
@@ -55,7 +58,11 @@ async function api(path, options) {
   if (!response.ok) throw new Error(body.error);
   return body;
 }
-const load = name => cache[`${name}:${lang}`] ??= api(`/api/${name}`);
+// A failed answer is not kept: the next visit asks again.
+const load = name => {
+  const key = `${name}:${lang}`;
+  return cache[key] ??= api(`/api/${name}`).catch(error => { delete cache[key]; throw error; });
+};
 
 const setName = code => setNames[(SCRYFALL_SETS[code] || code).toLowerCase()] || code;
 async function loadSetNames() {
