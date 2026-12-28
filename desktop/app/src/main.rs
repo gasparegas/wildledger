@@ -3,6 +3,7 @@
 
 #[cfg(unix)]
 mod reader;
+mod arena;
 mod scan_run;
 mod slot;
 mod store;
@@ -97,6 +98,19 @@ fn watch(shared: &Shared, input: &Path) {
     }
 }
 
+/// Where the person is, for the guide.
+#[tauri::command(async)]
+fn arena_status(shared: State<Shared>) -> Value {
+    let decks = shared.engine(|engine| Ok(engine.scan_input().is_some()));
+    let database = decks.as_ref().err().is_none_or(|code| code != "no_database");
+    serde_json::json!({"database": database, "running": arena::running(), "decks": decks.unwrap_or(false)})
+}
+
+#[tauri::command(async)]
+fn open_arena() -> Result<(), String> {
+    arena::open()
+}
+
 #[tauri::command]
 fn scan_progress(shared: State<Shared>) -> Option<u8> {
     scan_run::progress(shared.progress.lock().ok()?.as_deref()?)
@@ -163,7 +177,8 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(Shared::default())
         .invoke_handler(tauri::generate_handler![api, save_export, save_image, store_get, store_set, update_collection,
-                                                 reader_status, remove_reader, scan_progress])
+                                                 reader_status, remove_reader, scan_progress,
+                                                 arena_status, open_arena])
         .run(tauri::generate_context!())
         .expect("the window could not be opened");
 }

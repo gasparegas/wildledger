@@ -3,7 +3,7 @@ use serde_json::Value;
 use std::path::{Path, PathBuf};
 
 fn file(data: &Path, name: &str) -> Result<PathBuf, String> {
-    ["lists", "plan", "seen", "remember"].contains(&name).then(|| data.join(format!("{name}.json"))).ok_or("bad_request".into())
+    ["lists", "plan", "seen", "remember", "toured"].contains(&name).then(|| data.join(format!("{name}.json"))).ok_or("bad_request".into())
 }
 
 pub fn get(data: &Path, name: &str) -> Result<Value, String> {

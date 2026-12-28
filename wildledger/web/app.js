@@ -10,7 +10,7 @@ const PAGES = ["collection", "decks", "plan", "sets", "export", "guide"];
 
 // Inside the desktop app the engine is called directly; in a browser, over HTTP.
 const desktop = window.__TAURI__?.core;
-const KEPT = ["lists", "plan", "seen", "remember"];
+const KEPT = ["lists", "plan", "seen", "remember", "toured"];
 // Saved lists and choices: the app also keeps them in a file next to the collection.
 function keep(name, value) {
   localStorage.setItem(name, value);
@@ -201,6 +201,7 @@ async function update() {
   updating = true;
   scan = { since: Date.now(), percent: null };
   outcome = "";
+  updated = false;
   const timer = setInterval(async () => {
     scan.percent = await desktop.invoke("scan_progress").catch(() => null) ?? scan.percent;
     const shown = document.getElementById("scan");
@@ -211,6 +212,7 @@ async function update() {
     const found = await desktop.invoke("update_collection", { lang, remember: remember() });
     summary = null;
     for (const key of Object.keys(cache)) delete cache[key];
+    updated = true;
     outcome = t("updateDone", { n: found.cards, c: found.copies });
     toast(outcome);
   } catch (code) {
@@ -263,6 +265,67 @@ function removeButton() {
     }
     render();
   } }, t("removeReader")));
+}
+
+// The guide: three steps, each ticked by what the app can see for itself.
+let arena = { database: true, running: false, decks: false }, watching = 0, updated = false;
+const touring = () => Boolean(desktop) && localStorage.getItem("toured") !== "1";
+const arenaStep = () => updated ? 4 : !arena.running || !arena.database ? 1 : !arena.decks ? 2 : 3;
+const endTour = () => { keep("toured", "1"); location.hash = "collection"; render(true); };
+
+// Simplified pictures of Arena: the pulsing part is where to click, in order.
+function arenaPicture(step) {
+  const spot = (order, ...content) => el("span", { class: `spot spot${order}` }, ...content);
+  const bar = (...items) => el("div", { class: "mock-bar" }, ...items);
+  const body = step === 1 ? [el("div", { class: "mock-mid" }, spot(1, "▶ MTG Arena"))]
+    : step === 2 ? [bar(el("span", {}, "Home"), el("span", {}, t("decks")), spot(1, "⚙ ", t("aOptions"))),
+      el("div", { class: "mock-mid" }, spot(2, t("aAccount")), spot(3, "☑ ", t("aLogs")))]
+    : [bar(el("span", {}, "Home"), spot(1, t("decks"))),
+      el("div", { class: "mock-mid" }, ...[0, 1, 2].map(() => el("span", { class: "mock-deck" })))];
+  return el("div", { class: "mock", "aria-hidden": "true" }, el("div", { class: "mock-title" }, "● ● ●  MTG Arena"), ...body);
+}
+
+function stepBody(step) {
+  if (step === 1) {
+    if (!arena.database) return [el("p", { role: "alert" }, t("noDatabase"))];
+    return [el("p", {}, t("tour1")), arenaPicture(1), el("button", { class: "button", onclick: async () => {
+      await desktop.invoke("open_arena").catch(() => toast(t("openFailed")));
+    } }, t("openArena"))];
+  }
+  if (step === 2) return [el("p", {}, t("tour2")), arenaPicture(2), el("p", { class: "muted", role: "status" }, t("tour2Wait"))];
+  return [el("p", {}, t("tour3")), arenaPicture(3), updateButton(), scanBar(), readerChoice(), whyPassword(false)];
+}
+
+function tour() {
+  const now = arenaStep();
+  const steps = [1, 2, 3].map(n => el("li", { class: n < now ? "done" : n === now ? "now" : "next",
+    "aria-current": n === now ? "step" : null },
+    el("h3", {}, n < now ? "✓ " : `${n}. `, t(`tour${n}T`)), n === now ? stepBody(n) : ""));
+  return [el("h2", { tabindex: "-1" }, t("tourTitle")), el("ol", { class: "tour" }, steps),
+    now === 4 ? el("div", {}, el("p", { class: "news", role: "status" }, outcome),
+      el("button", { class: "button", onclick: endTour }, t("tourGo")))
+      : el("button", { onclick: endTour }, t("tourSkip"))];
+}
+
+// Look again every two seconds while the guide is on screen; redraw only on news.
+async function showTour(page, turn) {
+  clearTimeout(watching);
+  arena = await desktop.invoke("arena_status").catch(() => arena);
+  if (turn !== drawing) return;
+  reader = await desktop.invoke("reader_status").catch(() => reader);
+  if (turn !== drawing) return;
+  page.replaceChildren(...tour());
+  const look = async () => {
+    if (turn !== drawing) return;
+    const next = updating ? arena : await desktop.invoke("arena_status").catch(() => arena);
+    if (turn !== drawing) return;
+    if (JSON.stringify(next) !== JSON.stringify(arena)) {
+      arena = next;
+      page.replaceChildren(...tour());
+    }
+    watching = setTimeout(look, 2000);
+  };
+  watching = setTimeout(look, 2000);
 }
 
 function welcome() {
@@ -871,7 +934,11 @@ async function exportPage() {
 }
 
 async function guidePage() {
-  return [el("dl", {}, ["Read", "Wild", "Rarity", "Copies", "Vault", "Mana", "Print", "Formats"].flatMap(k =>
+  return [desktop ? el("p", {}, el("button", { class: "button", onclick: () => {
+    keep("toured", "0");
+    updated = false;
+    location.hash = "collection";
+  } }, t("tourAgain"))) : "", el("dl", {}, ["Read", "Wild", "Rarity", "Copies", "Vault", "Mana", "Print", "Formats"].flatMap(k =>
     [el("dt", {}, t(`g${k}T`)), el("dd", {}, t(`g${k}`))]))];
 }
 
@@ -899,6 +966,10 @@ async function render(moveFocus) {
   const page = document.getElementById("page");
   if (desktop && !localStorage.getItem("seen")) {
     page.replaceChildren(...welcome());
+    return;
+  }
+  if (touring() && tab === "collection") {
+    await showTour(page, turn);
     return;
   }
   const title = el("h2", { tabindex: "-1" }, t(tab));
