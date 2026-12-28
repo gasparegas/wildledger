@@ -132,7 +132,8 @@ const TEXT = {
   "imgCards": "different cards",
   "imgPlaysets": "complete playsets",
   "imgSets": "Most complete sets",
-  "imgFooter": "Unofficial fan content. Not approved or endorsed by Wizards of the Coast."
+  "imgFooter": "Unofficial fan content. Not approved or endorsed by Wizards of the Coast.",
+  "filters": "Filters"
  },
  "it": {
   "collection": "Collezione",
@@ -265,7 +266,8 @@ const TEXT = {
   "imgCards": "carte diverse",
   "imgPlaysets": "playset completi",
   "imgSets": "I set più completi",
-  "imgFooter": "Contenuto amatoriale non ufficiale, non approvato né sostenuto da Wizards of the Coast."
+  "imgFooter": "Contenuto amatoriale non ufficiale, non approvato né sostenuto da Wizards of the Coast.",
+  "filters": "Filtri"
  },
  "fr": {
   "collection": "Collection",
@@ -398,7 +400,8 @@ const TEXT = {
   "imgCards": "cartes différentes",
   "imgPlaysets": "playsets complets",
   "imgSets": "Extensions les plus complètes",
-  "imgFooter": "Contenu de fan non officiel, non approuvé par Wizards of the Coast."
+  "imgFooter": "Contenu de fan non officiel, non approuvé par Wizards of the Coast.",
+  "filters": "Filtres"
  },
  "de": {
   "collection": "Sammlung",
@@ -531,7 +534,8 @@ const TEXT = {
   "imgCards": "verschiedene Karten",
   "imgPlaysets": "volle Playsets",
   "imgSets": "Vollständigste Sets",
-  "imgFooter": "Inoffizieller Fan-Inhalt, nicht von Wizards of the Coast unterstützt."
+  "imgFooter": "Inoffizieller Fan-Inhalt, nicht von Wizards of the Coast unterstützt.",
+  "filters": "Filter"
  },
  "es": {
   "collection": "Colección",
@@ -664,7 +668,8 @@ const TEXT = {
   "imgCards": "cartas distintas",
   "imgPlaysets": "playsets completos",
   "imgSets": "Colecciones más completas",
-  "imgFooter": "Contenido de fans no oficial, no aprobado por Wizards of the Coast."
+  "imgFooter": "Contenido de fans no oficial, no aprobado por Wizards of the Coast.",
+  "filters": "Filtros"
  },
  "pt": {
   "collection": "Coleção",
@@ -797,7 +802,8 @@ const TEXT = {
   "imgCards": "cartas diferentes",
   "imgPlaysets": "playsets completos",
   "imgSets": "Coleções mais completas",
-  "imgFooter": "Conteúdo de fã não oficial, não aprovado pela Wizards of the Coast."
+  "imgFooter": "Conteúdo de fã não oficial, não aprovado pela Wizards of the Coast.",
+  "filters": "Filtros"
  },
  "ja": {
   "collection": "コレクション",
@@ -930,7 +936,8 @@ const TEXT = {
   "imgCards": "種類",
   "imgPlaysets": "4枚揃い",
   "imgSets": "完成度の高いセット",
-  "imgFooter": "非公式のファンコンテンツです。Wizards of the Coast社の承認はありません。"
+  "imgFooter": "非公式のファンコンテンツです。Wizards of the Coast社の承認はありません。",
+  "filters": "絞り込み"
  },
  "ko": {
   "collection": "컬렉션",
@@ -1063,6 +1070,7 @@ const TEXT = {
   "imgCards": "종류",
   "imgPlaysets": "4장 세트",
   "imgSets": "완성도 높은 세트",
-  "imgFooter": "비공식 팬 콘텐츠이며 Wizards of the Coast의 승인을 받지 않았습니다."
+  "imgFooter": "비공식 팬 콘텐츠이며 Wizards of the Coast의 승인을 받지 않았습니다.",
+  "filters": "필터"
  }
 };

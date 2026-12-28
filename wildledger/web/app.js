@@ -177,6 +177,7 @@ async function openCard(id) {
 /* ---- collection ---- */
 const emptyFilters = () => ({ text: "", colors: [], set: "", rarity: "", type: "", value: "", copies: "", format: "", sort: "name" });
 let filters = emptyFilters();
+let filtersOpen = matchMedia("(min-width: 700px)").matches;
 const FORMATS = { standard: "Standard", pioneer: "Pioneer", historic: "Historic", timeless: "Timeless" };
 
 async function collectionPage() {
@@ -221,23 +222,27 @@ async function collectionPage() {
     el("input", { type: "search", placeholder: t("search"), "aria-label": t("search"), value: filters.text,
                   oninput: e => set("text")(e.target.value) }),
     el("span", { class: "toggles", role: "group", "aria-label": t("colors") },
-       COLORS.map(c => colorToggle(c, terms.colors[c])), colorToggle("C", terms.colors.C), colorToggle("M", t("multicolor"))),
-    select(t("allTypes"), [["", t("allTypes")], ...TYPES.map(k => [k, terms.types[k]])], filters.type, set("type")),
-    select(t("manaValue"), [["", t("allCosts")], ...[0, 1, 2, 3, 4, 5, 6, 7].map(n => [String(n), `${t("manaValue")} ${n === 7 ? "7+" : n}`])], filters.value, set("value")),
-    select(t("rarity"), [["", t("allRarities")], ...RARITY.slice(1).map(r => [r, t(r)])], filters.rarity, set("rarity")),
-    select(t("gFormatsT"), [["", t("allFormats")], ...Object.entries(FORMATS)], filters.format, set("format")),
-    select(t("set"), [["", t("allSets")], ...sets.map(s => [s, `${setName(s)} (${s})`])], filters.set, set("set")),
-    select(t("have"), [["", t("allCopies")], ["full", t("playset")], ["less", t("incomplete")],
-      ...(summary.new ? [["new", t("onlyNew")]] : [])], filters.copies, set("copies")),
-    select(t("byName"), [["name", t("byName")], ["cost", t("byCost")], ["rarity", t("byRarity")]], filters.sort, set("sort")),
-    el("button", { onclick: () => { filters = emptyFilters(); render(); } }, t("reset")));
+       COLORS.map(c => colorToggle(c, terms.colors[c])), colorToggle("C", terms.colors.C), colorToggle("M", t("multicolor"))));
+  const folded = el("details", { class: "filters", open: filtersOpen },
+    el("summary", {}, t("filters")),
+    el("div", { class: "bar" },
+      select(t("allTypes"), [["", t("allTypes")], ...TYPES.map(k => [k, terms.types[k]])], filters.type, set("type")),
+      select(t("manaValue"), [["", t("allCosts")], ...[0, 1, 2, 3, 4, 5, 6, 7].map(n => [String(n), `${t("manaValue")} ${n === 7 ? "7+" : n}`])], filters.value, set("value")),
+      select(t("rarity"), [["", t("allRarities")], ...RARITY.slice(1).map(r => [r, t(r)])], filters.rarity, set("rarity")),
+      select(t("gFormatsT"), [["", t("allFormats")], ...Object.entries(FORMATS)], filters.format, set("format")),
+      select(t("set"), [["", t("allSets")], ...sets.map(s => [s, `${setName(s)} (${s})`])], filters.set, set("set")),
+      select(t("have"), [["", t("allCopies")], ["full", t("playset")], ["less", t("incomplete")],
+        ...(summary.new ? [["new", t("onlyNew")]] : [])], filters.copies, set("copies")),
+      select(t("byName"), [["name", t("byName")], ["cost", t("byCost")], ["rarity", t("byRarity")]], filters.sort, set("sort")),
+      el("button", { onclick: () => { filters = emptyFilters(); render(); } }, t("reset"))));
+  folded.addEventListener("toggle", () => { filtersOpen = folded.open; });
   refresh();
   const news = summary.new ? el("p", { class: "news" }, t("newSince", { n: summary.new }), " ",
     el("button", { onclick: () => { filters = { ...emptyFilters(), copies: "new" }; render(); } }, t("onlyNew"))) : "";
   const help = el("details", { class: "syntax" }, el("summary", {}, t("syntax")),
     el("p", {}, el("code", {}, "t:creature  o:draw  r:rare  c:wu  s:fdn  f:historic  mv<=2  q<4  -t:land")),
     el("p", { class: "muted" }, t("syntaxNote")));
-  return [status(), news, bar, help, count, grid, more];
+  return [status(), news, bar, folded, help, count, grid, more];
 }
 
 /* ---- decks ---- */
@@ -388,10 +393,12 @@ async function decksPage() {
     button.disabled = false;
   } }, t("check"));
   const saved = savedSection(input);
-  return [el("h3", {}, t("yourDecks")),
-          decks.length ? el("div", {}, decks.map(deckRow)) : el("p", {}, t("noLog")),
-          el("h3", {}, t("paste")), el("label", { for: "list", class: "muted" }, t("pasteHint")), input, button, result,
-          el("h3", {}, t("savedLists")), el("p", { class: "muted" }, t("savedHint")), saved.box];
+  const paste = el("details", { class: "paste", open: !!draft || !decks.length },
+    el("summary", {}, t("paste")),
+    el("label", { for: "list", class: "muted" }, t("pasteHint")), input, button, result,
+    el("h3", {}, t("savedLists")), el("p", { class: "muted" }, t("savedHint")), saved.box);
+  return [paste, el("h3", {}, t("yourDecks")),
+          decks.length ? el("div", {}, decks.map(deckRow)) : el("p", {}, t("noLog"))];
 }
 
 /* ---- plan several decks ---- */
