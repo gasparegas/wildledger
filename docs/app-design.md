@@ -65,8 +65,8 @@ window. It then
 What it does not protect against: any program run by that person can use it to
 read their own collection, and a replaced app could install something else.
 Deleting the app leaves the reader behind until it is removed from the app.
-A downloaded copy may carry macOS's quarantine mark, and macOS might then block
-the installed reader: not yet tested.
+Installed from a copy marked as downloaded, the reader keeps macOS's quarantine
+mark and still runs: tried once, on one Mac, after allowing the app.
 
 The app explains why the password is needed, and what stays on the Mac, before
 asking.
