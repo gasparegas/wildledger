@@ -8,7 +8,7 @@
 body { margin: 0; background: var(--felt); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
 header { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
          padding: 14px 24px; border-bottom: 1px solid var(--line); }
-h1 { font: 600 26px/1 var(--title); margin: 0; }
+h1 { display: flex; align-items: center; gap: 8px; font: 600 26px/1 var(--title); margin: 0; }
 h2 { font: 600 21px/1.3 var(--title); margin: 0 0 4px; }
 nav { display: flex; gap: 4px; flex-wrap: wrap; }
 #purse { margin-left: auto; }
@@ -175,3 +175,15 @@ th a { color: inherit; }
 .spot3 { animation-delay: 1.2s; }
 @keyframes spot { 0%, 100% { box-shadow: 0 0 0 0 #d9b45b00; } 25% { box-shadow: 0 0 0 6px #d9b45b66; } 50% { box-shadow: 0 0 0 0 #d9b45b00; } }
 @media (prefers-reduced-motion: reduce) { .spot { animation: none; } }
+
+/* One action stands out on each screen. */
+button.button, a.button { background: var(--rare); border-color: var(--rare); color: #14262b; font-weight: 600; }
+button.button:hover, a.button:hover { border-color: var(--ink); }
+/* Titles receive the focus on page changes, for screen readers; no box is drawn around them. */
+h2[tabindex="-1"]:focus { outline: none; }
+/* A deck opens: show it. */
+details.deck > summary { cursor: pointer; position: relative; padding-left: 20px; }
+details.deck > summary::before { content: "\25B8"; position: absolute; left: 2px; color: var(--muted); }
+details.deck[open] > summary::before { content: "\25BE"; }
+details.deck > summary:hover { background: var(--sleeve); }
+th .gem { white-space: nowrap; }

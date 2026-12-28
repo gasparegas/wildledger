@@ -34,13 +34,8 @@ fn script(code: &str, values: &[&str]) -> (PathBuf, Vec<String>) {
     ("/usr/bin/osascript".into(), arguments)
 }
 
-fn hash(program: &[u8]) -> String {
-    use sha2::{Digest, Sha256};
-    Sha256::digest(program).iter().map(|b| format!("{b:02x}")).collect()
-}
-
 pub fn install_command(bundled: &Path, user: u32, program: &[u8], prompt: &str) -> (PathBuf, Vec<String>) {
-    script(INSTALL, &[&bundled.to_string_lossy(), HELPER, &user.to_string(), &hash(program), prompt])
+    script(INSTALL, &[&bundled.to_string_lossy(), HELPER, &user.to_string(), &crate::scan_run::hash(program), prompt])
 }
 
 pub fn remove_command(prompt: &str) -> (PathBuf, Vec<String>) {

@@ -20,3 +20,10 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest -v
       - run: node tests/test_search.js
+      - run: node tests/test_desktop.js
+  desktop:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p app/binaries && cargo build --release -p wildledger-scan && cp target/release/wildledger-scan "app/binaries/wildledger-scan-$(rustc -vV | sed -n 's/^host: //p')" && cargo test --locked
+        working-directory: desktop

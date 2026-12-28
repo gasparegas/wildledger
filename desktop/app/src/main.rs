@@ -132,8 +132,8 @@ fn scan(shared: &Shared, lang: &str, remember: bool) -> Result<Value, String> {
                 watch(shared, file);
                 reader::start(file)
             }) {
-                // Refused: ask for the password as if nothing were installed.
-                Err(code) if code == "no_access" => {}
+                // Refused or blocked: ask for the password as if nothing were installed.
+                Err(code) if code == "no_access" || code == "scan_failed" => {}
                 Err(code) => return Err(code),
                 Ok(counts) => return shared.engine(|engine| engine.save_scan(&counts)),
             }
@@ -142,7 +142,7 @@ fn scan(shared: &Shared, lang: &str, remember: bool) -> Result<Value, String> {
     let prompt = sentence(lang, "passwordPrompt");
     let counts = scan_run::collect(&input, running, |file| {
         watch(shared, file);
-        scan_run::start(&program, file, &prompt)
+        scan_run::start(&program, file, &scan_run::hash(PROGRAM), &prompt)
     })?;
     shared.engine(|engine| engine.save_scan(&counts))
 }
@@ -152,9 +152,15 @@ fn update_collection(shared: State<Shared>, lang: String, remember: bool) -> Res
     if shared.scanning.swap(true, Ordering::SeqCst) {
         return Err("busy".into());
     }
-    let result = scan(&shared, &lang, remember);
-    shared.scanning.store(false, Ordering::SeqCst);
-    result
+    // Cleared even if the scan panics, or the button would stay busy until restart.
+    struct Done<'a>(&'a std::sync::atomic::AtomicBool);
+    impl Drop for Done<'_> {
+        fn drop(&mut self) {
+            self.0.store(false, Ordering::SeqCst);
+        }
+    }
+    let _done = Done(&shared.scanning);
+    scan(&shared, &lang, remember)
 }
 
 /// Whether this system can install the reader, and whether it has.
@@ -170,6 +176,15 @@ fn remove_reader(lang: String) -> Result<(), String> {
     return reader::remove(&sentence(&lang, "removePrompt"));
     #[cfg(not(target_os = "macos"))]
     Err(sentence(&lang, "errFailed"))
+}
+
+/// A program started without a console window flashing up on Windows.
+pub fn quiet(program: impl AsRef<std::ffi::OsStr>) -> std::process::Command {
+    #[allow(unused_mut)]
+    let mut command = std::process::Command::new(program);
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::creation_flags(&mut command, 0x0800_0000); // CREATE_NO_WINDOW
+    command
 }
 
 fn main() {

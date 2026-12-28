@@ -2,11 +2,20 @@
   "productName": "Wildledger",
   "version": "0.1.0",
   "identifier": "io.github.gasparegas.wildledger",
-  "build": { "frontendDist": "../../wildledger/web" },
+  "build": {
+    "frontendDist": "../../wildledger/web"
+  },
   "app": {
     "withGlobalTauri": true,
     "windows": [
-      { "title": "Wildledger", "width": 1200, "height": 820, "minWidth": 380, "minHeight": 500, "dragDropEnabled": false }
+      {
+        "title": "Wildledger",
+        "width": 1200,
+        "height": 820,
+        "minWidth": 380,
+        "minHeight": 500,
+        "dragDropEnabled": false
+      }
     ],
     "security": {
       "csp": "default-src 'self'; img-src 'self' blob: data: https://api.scryfall.com https://cards.scryfall.io; connect-src 'self' ipc: http://ipc.localhost https://api.scryfall.com; frame-ancestors 'none'"
@@ -14,11 +23,29 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["app", "dmg"],
-    "externalBin": ["binaries/wildledger-scan"],
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "targets": [
+      "app"
+    ],
+    "externalBin": [
+      "binaries/wildledger-scan"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
     "category": "Utility",
     "shortDescription": "Your Arena collection, on your own computer",
-    "licenseFile": "../../LICENSE"
+    "licenseFile": "../../LICENSE",
+    "resources": {
+      "../../LICENSE": "LICENSE",
+      "../../NOTICE": "NOTICE",
+      "THIRD-PARTY.txt": "THIRD-PARTY.txt"
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    }
   }
 }

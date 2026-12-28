@@ -1,6 +1,5 @@
 //! What the guide needs to know about the game, and how to start it.
 use std::path::PathBuf;
-use std::process::Command;
 
 /// Steam only starts its games through Steam; the others are started directly.
 pub fn launch(installs: &[PathBuf]) -> Option<(&'static str, String)> {
@@ -13,16 +12,16 @@ pub fn launch(installs: &[PathBuf]) -> Option<(&'static str, String)> {
 
 pub fn open() -> Result<(), String> {
     let (command, target) = launch(&wildledger_core::paths::install_dirs()).ok_or("not_found")?;
-    Command::new(command).arg(target).spawn().map_err(|_| "open_failed")?;
+    crate::quiet(command).arg(target).spawn().map_err(|_| "open_failed")?;
     Ok(())
 }
 
 pub fn running() -> bool {
     if cfg!(windows) {
-        Command::new("tasklist").args(["/FI", "IMAGENAME eq MTGA.exe", "/NH"]).output()
+        crate::quiet("tasklist").args(["/FI", "IMAGENAME eq MTGA.exe", "/NH"]).output()
             .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains("MTGA.exe"))
     } else {
-        Command::new("/usr/bin/pgrep").args(["-x", "MTGA"]).output().is_ok_and(|o| o.status.success())
+        crate::quiet("/usr/bin/pgrep").args(["-x", "MTGA"]).output().is_ok_and(|o| o.status.success())
     }
 }
 

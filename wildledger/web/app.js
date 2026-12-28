@@ -65,6 +65,7 @@ const load = name => {
 };
 
 const setName = code => setNames[(SCRYFALL_SETS[code] || code).toLowerCase()] || code;
+let namesAsked;
 async function loadSetNames() {
   try {
     const body = await (await fetch("https://api.scryfall.com/sets")).json();
@@ -367,7 +368,9 @@ dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close();
 dialog.addEventListener("close", () => document.body.append(toasts));
 
 let browsing = { ids: [], at: 0 };
+let stepped = 0;
 function step(by) {
+  stepped = by;
   const at = browsing.at + by;
   if (at >= 0 && at < browsing.ids.length) openCard(browsing.ids[at], browsing.ids);
 }
@@ -385,7 +388,7 @@ async function openCard(id, ids = [id]) {
   let card;
   try { card = await api(`/api/card/${id}`); } catch { return toast(t("failed")); }
   if (turn !== opening) return;  // a later key press already asked for another card
-  const arrow = (by, symbol, label) => el("button", { type: "button", "aria-label": label, title: label,
+  const arrow = (by, symbol, label) => el("button", { type: "button", "data-by": String(by), "aria-label": label, title: label,
     disabled: !browsing.ids[browsing.at + by], onclick: () => step(by) }, symbol);
   const short = Math.max(0, 4 - card.owned);
   const picture = art(card);
@@ -414,12 +417,15 @@ async function openCard(id, ids = [id]) {
             el("td", {}, `${setName(p.set)} (${p.set})`), el("td", { class: "num" }, p.number),
             el("td", {}, t(p.rarity)), el("td", { class: "num" }, String(p.count)))))))));
   if (!dialog.open) dialog.showModal();
+  // The arrows are rebuilt with the card: give the focus back to the one in use.
+  if (stepped) dialog.querySelector(`[data-by="${stepped}"]:not(:disabled)`)?.focus();
+  stepped = 0;
 }
 
 /* ---- collection ---- */
 const emptyFilters = () => ({ text: "", colors: [], set: "", rarity: "", type: "", value: "", copies: "", format: "", sort: "name" });
 let filters = emptyFilters();
-let filtersOpen = matchMedia("(min-width: 700px)").matches;
+let filtersOpen = false;
 const FORMATS = { standard: "Standard", pioneer: "Pioneer", historic: "Historic", timeless: "Timeless" };
 
 async function collectionPage() {
@@ -877,7 +883,7 @@ async function oneSet(code) {
     grid.replaceChildren(...list.map(c => cardTile(c, 0, () => ids)));
   }
   draw();
-  return [el("p", {}, el("a", { href: "#sets" }, t("allSets"))),
+  return [el("p", {}, el("a", { href: "#sets" }, "← ", t("allSets"))),
     el("h3", {}, `${setName(code)} (${code})`), el("p", { class: "muted" }, t("setHint")),
     el("div", { class: "bar" },
       select(t("rarity"), [["", t("allRarities")], ...RARITY.slice(1).map(r => [r, t(r)])], setFilter.rarity,
@@ -988,14 +994,16 @@ async function render(moveFocus) {
     summary ??= await api("/api/summary");
     if (desktop) reader = await desktop.invoke("reader_status").catch(() => reader);
     terms = await load("terms");
-    if (!Object.keys(setNames).length) await loadSetNames();
+    namesAsked ??= loadSetNames();
+    await Promise.race([namesAsked, new Promise(done => setTimeout(done, 1500))]);
     document.getElementById("purse").replaceChildren(el("span", { class: "muted" }, t("wildcards")),
       ...RARITY.slice(1).map(r => gem(r, summary.wildcards[r])));
     const content = await VIEWS[tab]();
     if (turn === drawing) { page.replaceChildren(title, ...content); if (moveFocus) title.focus(); }
   } catch (error) {
     const problem = error.message === "no_database" ? "noDatabase" : "failed";
-    page.replaceChildren(title, el("p", { role: "alert" }, t(problem)));
+    page.replaceChildren(title, el("p", { role: "alert" }, t(problem)),
+      el("button", { class: "button", onclick: () => render(true) }, t("retry")));
   }
 }
 
