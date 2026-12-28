@@ -10,5 +10,6 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 serde_json = { version = "1", features = ["preserve_order"] }
 tauri = { version = "2", features = [] }
+sha2 = "0.10"
 tauri-plugin-dialog = "2"
 wildledger-core = { path = "../core" }

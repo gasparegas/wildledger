@@ -201,8 +201,7 @@ async function update() {
   updating = true;
   render();
   try {
-    const found = await desktop.invoke("update_collection",
-      { prompt: t(remember() ? "installPrompt" : "passwordPrompt"), remember: remember() });
+    const found = await desktop.invoke("update_collection", { lang, remember: remember() });
     summary = null;
     for (const key of Object.keys(cache)) delete cache[key];
     toast(t("updateDone", { n: found.cards, c: found.copies }));
@@ -231,7 +230,7 @@ function removeButton() {
   if (!reader.present) return "";
   return el("p", {}, el("button", { onclick: async () => {
     try {
-      await desktop.invoke("remove_reader", { prompt: t("removePrompt") });
+      await desktop.invoke("remove_reader", { lang });
       keep("remember", "0");
       toast(t("removed"));
     } catch (code) {

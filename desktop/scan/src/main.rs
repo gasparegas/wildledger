@@ -1,13 +1,13 @@
+use std::io::Read;
 use std::path::PathBuf;
-use wildledger_scan::{caller, memory, run, run_piped, Caller};
+use wildledger_scan::{caller, memory, run, run_piped, Caller, UID_FILE};
 
 fn main() {
     let (real, effective) = memory::ids();
-    // Written by root next to the installed reader: who may use it.
-    let allowed = std::env::current_exe().ok().and_then(|exe| {
-        let mut file = exe.into_os_string();
-        file.push(".uid");
-        std::fs::read_to_string(file).ok()
+    let allowed = std::fs::File::open(UID_FILE).ok().and_then(|file| {
+        let mut text = String::new();
+        file.take(32).read_to_string(&mut text).ok()?;
+        Some(text)
     });
     let answer = match caller(real, effective, allowed.as_deref()) {
         Caller::Plain => {

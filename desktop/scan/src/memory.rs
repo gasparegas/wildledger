@@ -31,6 +31,9 @@ mod system {
         fn getuid() -> u32;
         fn geteuid() -> u32;
         fn setuid(uid: u32) -> i32;
+        fn pid_for_task(task: u32, pid: *mut i32) -> i32;
+        fn proc_pidinfo(pid: i32, flavor: i32, arg: u64, buffer: *mut u32, size: i32) -> i32;
+        fn proc_pidpath(pid: i32, buffer: *mut u8, size: u32) -> i32;
         fn task_for_pid(own: u32, pid: i32, task: *mut u32) -> i32;
         fn mach_vm_read(task: u32, address: u64, size: u64, data: *mut usize, count: *mut u32) -> i32;
         fn mach_vm_deallocate(task: u32, address: u64, size: u64) -> i32;
@@ -42,6 +45,22 @@ mod system {
     pub fn ids() -> (u32, u32) {
         // SAFETY: both calls only read.
         unsafe { (getuid(), geteuid()) }
+    }
+
+    /// Real, effective and saved user are all this one: not a program with more rights.
+    pub fn same_user(pid: i32, user: u32) -> bool {
+        let mut info = [0u32; 34]; // struct proc_bsdinfo, 136 bytes
+        // SAFETY: the buffer is as large as the size passed.
+        let read = unsafe { proc_pidinfo(pid, 3, 0, info.as_mut_ptr(), 136) };
+        read == 136 && [info[5], info[7], info[9]] == [user; 3]
+    }
+
+    pub fn program_name(pid: i32) -> Option<String> {
+        let mut path = [0u8; 4096];
+        // SAFETY: the buffer is as large as the size passed.
+        let length = unsafe { proc_pidpath(pid, path.as_mut_ptr(), 4096) };
+        let path = std::str::from_utf8(path.get(..usize::try_from(length).ok()?)?).ok()?;
+        path.rsplit('/').next().filter(|n| !n.is_empty()).map(String::from)
     }
 
     struct Mac {
@@ -113,9 +132,21 @@ mod system {
         }
         // The rights were only needed to get hold of the game: give them up.
         let (real, effective) = ids();
-        // SAFETY: plain call; afterwards nothing here is privileged.
-        if real != 0 && effective == 0 && unsafe { setuid(real) } != 0 {
+        // SAFETY: plain calls; afterwards nothing here is privileged, for good.
+        if real != 0 && effective == 0 && unsafe { setuid(real) != 0 || setuid(0) == 0 } {
             return Err("no_access");
+        }
+        // Started by a person: a name can be faked and a process number reused,
+        // so ask the process actually held who it is, before reading anything.
+        if real != 0 {
+            let mut held = 0;
+            // SAFETY: `held` is a live local.
+            if unsafe { pid_for_task(task, &mut held) } != 0
+                || !same_user(held, real)
+                || program_name(held).as_deref() != Some("MTGA")
+            {
+                return Err("no_access");
+            }
         }
         Ok(Box::new(Mac { task, pid }))
     }
@@ -218,6 +249,8 @@ mod system {
 }
 
 pub use system::open_arena;
+#[cfg(target_os = "macos")]
+pub use system::{program_name, same_user};
 
 /// (who started the program, whose rights it has now).
 pub fn ids() -> (u32, u32) {

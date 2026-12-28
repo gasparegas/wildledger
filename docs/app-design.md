@@ -57,7 +57,15 @@ window. It then
 - looks only for that person's own Arena process;
 - gives up its rights as soon as it holds the game, before reading;
 - is replaced (one more password) when the app's copy differs;
-- is removed by a button in the app.
+- is removed by a button in the app;
+- is used only while it is intact (owned by root, set-uid, same program,
+  installed for this person); otherwise the password window is used.
+
+What it does not protect against: any program run by that person can use it to
+read their own collection, and a replaced app could install something else.
+Deleting the app leaves the reader behind until it is removed from the app.
+A downloaded copy may carry macOS's quarantine mark, and macOS might then block
+the installed reader: not yet tested.
 
 The app explains why the password is needed, and what stays on the Mac, before
 asking.

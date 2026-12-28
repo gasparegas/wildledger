@@ -115,3 +115,28 @@ fn the_installed_reader_only_serves_who_installed_it() {
         assert_eq!(caller(501, 0, other), Caller::Refused);
     }
 }
+
+#[test]
+fn the_installed_reader_opens_the_game_before_reading_the_request() {
+    struct Untouched;
+    impl std::io::Read for Untouched {
+        fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
+            panic!("read while still privileged");
+        }
+    }
+    let answer = wildledger_scan::run_piped(Untouched, || Err("arena_not_running"));
+    assert_eq!(answer["error"], "arena_not_running");
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn another_users_process_is_not_accepted() {
+    use wildledger_scan::memory::{program_name, same_user};
+    let mine = std::process::id() as i32;
+    let me = String::from_utf8(std::process::Command::new("/usr/bin/id").arg("-u").output().unwrap().stdout).unwrap();
+    let me: u32 = me.trim().parse().unwrap();
+    assert!(same_user(mine, me));
+    assert!(!same_user(mine, me + 1));
+    assert!(!same_user(1, me), "launchd belongs to root");
+    assert!(program_name(mine).unwrap().starts_with("finder"));
+}

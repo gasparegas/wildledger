@@ -1,6 +1,7 @@
 // No console window on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(unix)]
 mod reader;
 mod scan_run;
 mod slot;
@@ -13,6 +14,19 @@ use std::sync::Mutex;
 use tauri::State;
 use tauri_plugin_dialog::DialogExt;
 use wildledger_core::{paths, Engine, Error};
+
+/// The reader as built, to compare the installed one with.
+const PROGRAM: &[u8] = include_bytes!(env!("SCAN_PROGRAM"));
+
+/// The sentences of the system's password window stay here, out of the page's
+/// reach, and come from the same file as every other text.
+fn sentence(lang: &str, key: &str) -> String {
+    let source = include_str!("../../../wildledger/web/i18n.js");
+    let body = source.split_once("const TEXT = ").map_or("", |(_, b)| b.trim_end().trim_end_matches(';'));
+    let text: Value = serde_json::from_str(body).unwrap_or_default();
+    let found = text[lang][key].as_str().or_else(|| text["en"][key].as_str());
+    found.unwrap_or("Wildledger").to_string()
+}
 
 #[derive(Default)]
 struct Shared {
@@ -68,34 +82,44 @@ fn scan_program() -> Result<PathBuf, String> {
     beside.is_file().then_some(beside).ok_or("scan_failed".into())
 }
 
-fn scan(shared: &Shared, prompt: &str, remember: bool) -> Result<Value, String> {
+fn installed() -> bool {
+    #[cfg(target_os = "macos")]
+    return reader::is_usable(Path::new(reader::HELPER), PROGRAM, 0, reader::user());
+    #[cfg(not(target_os = "macos"))]
+    false
+}
+
+fn scan(shared: &Shared, lang: &str, remember: bool) -> Result<Value, String> {
     let program = scan_program()?;
     // The engine is not held while the person types the password and the scan runs.
     let input = shared.engine(|engine| Ok(engine.scan_input()))?.ok_or("no_decks")?;
     let running = scan_run::arena_running();
-    let mac = cfg!(target_os = "macos");
-    let mut installed = mac && reader::is_current(Path::new(reader::HELPER), &program);
-    // Only install when there is something to read right after.
-    if mac && remember && !installed && running {
-        reader::install(&program, prompt)?;
-        installed = true;
-    }
-    let counts = scan_run::collect(&input, running, |file| {
-        if installed {
-            reader::start(file)
-        } else {
-            scan_run::start(&program, file, prompt)
+    #[cfg(target_os = "macos")]
+    {
+        // Only install when there is something to read right after.
+        if remember && running && !installed() {
+            reader::install(&program, PROGRAM, &sentence(lang, "installPrompt"))?;
         }
-    })?;
+        if installed() {
+            match scan_run::collect(&input, running, reader::start) {
+                // Refused: ask for the password as if nothing were installed.
+                Err(code) if code == "no_access" => {}
+                Err(code) => return Err(code),
+                Ok(counts) => return shared.engine(|engine| engine.save_scan(&counts)),
+            }
+        }
+    }
+    let prompt = sentence(lang, "passwordPrompt");
+    let counts = scan_run::collect(&input, running, |file| scan_run::start(&program, file, &prompt))?;
     shared.engine(|engine| engine.save_scan(&counts))
 }
 
 #[tauri::command(async)]
-fn update_collection(shared: State<Shared>, prompt: String, remember: bool) -> Result<Value, String> {
+fn update_collection(shared: State<Shared>, lang: String, remember: bool) -> Result<Value, String> {
     if shared.scanning.swap(true, Ordering::SeqCst) {
         return Err("busy".into());
     }
-    let result = scan(&shared, &prompt, remember);
+    let result = scan(&shared, &lang, remember);
     shared.scanning.store(false, Ordering::SeqCst);
     result
 }
@@ -103,14 +127,16 @@ fn update_collection(shared: State<Shared>, prompt: String, remember: bool) -> R
 /// Whether this system can install the reader, and whether it has.
 #[tauri::command]
 fn reader_status() -> Value {
-    let installed = scan_program().is_ok_and(|p| reader::is_current(Path::new(reader::HELPER), &p));
-    serde_json::json!({"supported": cfg!(target_os = "macos"), "installed": installed,
-                       "present": Path::new(reader::HELPER).exists()})
+    let present = cfg!(target_os = "macos") && Path::new("/Library/PrivilegedHelperTools/io.github.gasparegas.wildledger-scan").exists();
+    serde_json::json!({"supported": cfg!(target_os = "macos"), "installed": installed(), "present": present})
 }
 
 #[tauri::command(async)]
-fn remove_reader(prompt: String) -> Result<(), String> {
-    reader::remove(&prompt)
+fn remove_reader(lang: String) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    return reader::remove(&sentence(&lang, "removePrompt"));
+    #[cfg(not(target_os = "macos"))]
+    Err(sentence(&lang, "errFailed"))
 }
 
 fn main() {
@@ -121,4 +147,20 @@ fn main() {
                                                  reader_status, remove_reader])
         .run(tauri::generate_context!())
         .expect("the window could not be opened");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_language_has_its_password_sentences() {
+        for lang in ["en", "it", "fr", "de", "es", "pt", "ja", "ko"] {
+            for key in ["installPrompt", "passwordPrompt", "removePrompt"] {
+                let found = sentence(lang, key);
+                assert!(found.len() > 20, "{lang} {key}");
+                assert!(lang == "en" || found != sentence("en", key), "{lang} {key}");
+            }
+        }
+    }
 }

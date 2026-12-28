@@ -10,6 +10,9 @@ use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::path::Path;
 
+/// Written by root at install: who may use the installed reader. A fixed path,
+/// because the program can be started through any link to it.
+pub const UID_FILE: &str = "/Library/PrivilegedHelperTools/io.github.gasparegas.wildledger-scan.uid";
 const STRIDES: [usize; 3] = [4, 3, 2]; // 32-bit words from one entry to the next
 const MIN_SIZE: usize = 200;
 const MAX_REGION: u64 = 256 * 1024 * 1024;
@@ -246,7 +249,11 @@ pub fn run(input: &Path, open: impl FnOnce() -> Result<Box<dyn Memory>, &'static
 
 /// The installed reader takes its request on standard input, never as a path.
 pub fn run_piped(input: impl Read, open: impl FnOnce() -> Result<Box<dyn Memory>, &'static str>) -> Value {
-    answer(parse(input), open)
+    // The game is opened, and the rights given up, before anything the caller sent is read.
+    match open() {
+        Ok(memory) => answer(parse(input), || Ok(memory)),
+        Err(code) => json!({"ok": false, "error": code}),
+    }
 }
 
 fn answer(request: Option<Request>, open: impl FnOnce() -> Result<Box<dyn Memory>, &'static str>) -> Value {
