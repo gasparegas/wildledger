@@ -968,7 +968,7 @@ const current = () => {
 };
 
 /* ---- version ---- */
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 // Only a plain x.y.z from the releases page counts; anything else is ignored.
 function newer(tag, current) {
   const parts = v => (/^v?(\d+)\.(\d+)\.(\d+)$/.exec(v) || []).slice(1).map(Number);

@@ -41,14 +41,15 @@ computer.
 |---|---|
 | macOS, Apple silicon | Versione iniziale, provata su pochissimi computer. |
 | macOS, Intel | Non compilata né provata. |
-| Windows 11 | Versione iniziale. Compilata e provata su un solo PC: la lettura della collezione ha funzionato. Non c'è ancora un download. |
+| Windows 11 | Versione iniziale. Provata su un solo PC: la lettura della collezione ha funzionato. |
 
 ## Scaricare
 
 **[Scarica l'ultima versione](https://github.com/gasparegas/wildledger/releases/latest)**: un `.dmg` per Mac con Apple
-silicon. Aprilo, trascina Wildledger in Applicazioni e al primo avvio vai in
-Impostazioni di Sistema > Privacy e sicurezza > **Apri comunque**.
-Su Windows [va compilata da sé](#compilare-e-installare-su-windows).
+silicon e un `setup.exe` per Windows 11. Sul Mac trascina Wildledger in
+Applicazioni e al primo avvio vai in Impostazioni di Sistema > Privacy e
+sicurezza > **Apri comunque**. L'installer Windows non è firmato, quindi Windows
+può mostrare un avviso.
 
 ## Compilare e installare su macOS
 

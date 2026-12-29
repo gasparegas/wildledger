@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 (not released)
+
+- Windows 11: first installer. Tried on one PC.
+- The password is explained only on macOS, where it is asked.
+- The package script builds on Windows.
+
 ## 0.1.0 (2026-12-28)
 
 ### Desktop app (macOS)

@@ -38,14 +38,14 @@ what a deck is missing and how far along each set is, on your own computer.
 |---|---|
 | macOS, Apple silicon | Early version. Tried on very few machines. |
 | macOS, Intel | Not built or tried. |
-| Windows 11 | Early version. Built and tried on one PC: reading the collection worked. No download yet. |
+| Windows 11 | Early version. Tried on one PC: reading the collection worked. |
 
 ## Download
 
 **[Download the latest version](https://github.com/gasparegas/wildledger/releases/latest)**: a `.dmg` for Macs with
-Apple silicon. Open it, drag Wildledger to Applications, then read
-[the unknown developer warning](#the-unknown-developer-warning).
-On Windows, [build it yourself](#build-and-install-on-windows).
+Apple silicon and a `setup.exe` for Windows 11. On a Mac, drag Wildledger to
+Applications, then read [the unknown developer warning](#the-unknown-developer-warning).
+The Windows installer is not signed, so Windows may warn you about it.
 
 ## Build and install on macOS
 

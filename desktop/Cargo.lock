@@ -3816,7 +3816,7 @@ dependencies = [
 
 [[package]]
 name = "wildledger"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde_json",
  "sha2 0.10.9",
@@ -3828,7 +3828,7 @@ dependencies = [
 
 [[package]]
 name = "wildledger-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "indexmap 2.15.0",
  "regex",
@@ -3840,7 +3840,7 @@ dependencies = [
 
 [[package]]
 name = "wildledger-scan"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "memchr",
  "serde_json",
