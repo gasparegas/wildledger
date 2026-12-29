@@ -38,13 +38,14 @@ what a deck is missing and how far along each set is, on your own computer.
 |---|---|
 | macOS, Apple silicon | Early version. Tried on very few machines. |
 | macOS, Intel | Not built or tried. |
-| Windows | **The app has never been run on Windows.** |
+| Windows 11 | Early version. Built and tried on one PC: reading the collection worked. No download yet. |
 
 ## Download
 
 **[Download the latest version](https://github.com/gasparegas/wildledger/releases/latest)**: a `.dmg` for Macs with
 Apple silicon. Open it, drag Wildledger to Applications, then read
 [the unknown developer warning](#the-unknown-developer-warning).
+On Windows, [build it yourself](#build-and-install-on-windows).
 
 ## Build and install on macOS
 
@@ -77,6 +78,23 @@ someone else. Only go on if you trust where it came from. Apple
 If macOS says the app is **damaged** instead, these steps do not apply. Do not
 force it open; please report it.
 
+## Build and install on Windows
+
+You need [Rust](https://rustup.rs), the Visual Studio Build Tools with
+*Desktop development with C++*, [Git for Windows](https://git-scm.com/download/win)
+and [Python](https://www.python.org/downloads/). In Git Bash:
+
+```bash
+git clone https://github.com/gasparegas/wildledger.git
+cd wildledger
+cargo install tauri-cli
+desktop/package.sh
+```
+
+The installer is written to `desktop/target/release/bundle/nsis`. It is not
+signed, so Windows may warn you about it. Reading the collection asks for no
+password, and did not need administrator rights on the PC it was tried on.
+
 ## First use
 
 1. In Arena, turn on *Options → Account → Detailed Logs (Plugin Support)* and
@@ -88,7 +106,7 @@ force it open; please report it.
 
 Press it again after opening packs.
 
-## Why it asks for your password
+## Why it asks for your password on macOS
 
 Your full collection exists only in the memory of the running game, and macOS
 lets only an administrator read another program. macOS shows its own password
@@ -119,12 +137,15 @@ sudo rm -f /Library/PrivilegedHelperTools/io.github.gasparegas.wildledger-scan \
 
 ## Uninstall
 
-Remove the reader as above, move Wildledger to the Bin, then delete these folders
+On macOS, remove the reader as above, move Wildledger to the Bin, then delete these folders
 in your Library if you want your data gone too:
 
 - `~/Library/Application Support/Wildledger`
 - `~/Library/Caches/io.github.gasparegas.wildledger`
 - `~/Library/WebKit/io.github.gasparegas.wildledger`
+
+On Windows, uninstall Wildledger from *Settings > Apps*, then delete
+`%APPDATA%\Wildledger` and `%LOCALAPPDATA%\io.github.gasparegas.wildledger`.
 
 ## Privacy
 
@@ -148,7 +169,7 @@ game. From a terminal: `sudo python3 -B -m wildledger scan` (Windows:
 `py -3 -m wildledger scan`), then `python3 -m wildledger`. If Arena is not in the
 standard, Steam or Epic folders, set `ARENA_DIR` to the `MTGA` folder (on macOS
 after `sudo`). The Python collection reader has not been tried on a real Windows
-installation either.
+installation.
 
 ## More
 

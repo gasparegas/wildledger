@@ -41,13 +41,14 @@ computer.
 |---|---|
 | macOS, Apple silicon | Versione iniziale, provata su pochissimi computer. |
 | macOS, Intel | Non compilata né provata. |
-| Windows | **L'app non è mai stata avviata su Windows.** |
+| Windows 11 | Versione iniziale. Compilata e provata su un solo PC: la lettura della collezione ha funzionato. Non c'è ancora un download. |
 
 ## Scaricare
 
 **[Scarica l'ultima versione](https://github.com/gasparegas/wildledger/releases/latest)**: un `.dmg` per Mac con Apple
 silicon. Aprilo, trascina Wildledger in Applicazioni e al primo avvio vai in
 Impostazioni di Sistema > Privacy e sicurezza > **Apri comunque**.
+Su Windows [va compilata da sé](#compilare-e-installare-su-windows).
 
 ## Compilare e installare su macOS
 
@@ -80,6 +81,25 @@ o ricevuta da altri. Vai avanti solo se ti fidi della provenienza. Apple
 Se invece macOS dice che l'app è **danneggiata**, questi passaggi non valgono.
 Non forzare l'apertura e segnalalo.
 
+## Compilare e installare su Windows
+
+Servono [Rust](https://rustup.rs), i Build Tools di Visual Studio con
+*Sviluppo di applicazioni desktop con C++*,
+[Git per Windows](https://git-scm.com/download/win) e
+[Python](https://www.python.org/downloads/). In Git Bash:
+
+```bash
+git clone https://github.com/gasparegas/wildledger.git
+cd wildledger
+cargo install tauri-cli
+desktop/package.sh
+```
+
+L'installer finisce in `desktop/target/release/bundle/nsis`. Non è firmato,
+quindi Windows può mostrare un avviso. La lettura della collezione non chiede
+password e, sul PC in cui è stata provata, non ha richiesto i diritti di
+amministratore.
+
 ## Primo utilizzo
 
 1. In Arena attiva *Options → Account → Detailed Logs (Plugin Support)* e riavvia
@@ -92,7 +112,7 @@ Non forzare l'apertura e segnalalo.
 
 Premilo di nuovo dopo aver aperto delle buste.
 
-## Perché chiede la password
+## Perché su macOS chiede la password
 
 La collezione completa esiste solo nella memoria del gioco aperto, e macOS
 permette solo a un amministratore di leggere un altro programma. La password si
@@ -125,12 +145,15 @@ sudo rm -f /Library/PrivilegedHelperTools/io.github.gasparegas.wildledger-scan \
 
 ## Disinstallare
 
-Rimuovi il lettore come sopra, sposta Wildledger nel Cestino e, se vuoi
+Su macOS rimuovi il lettore come sopra, sposta Wildledger nel Cestino e, se vuoi
 eliminare anche i dati, cancella queste cartelle nella Libreria:
 
 - `~/Library/Application Support/Wildledger`
 - `~/Library/Caches/io.github.gasparegas.wildledger`
 - `~/Library/WebKit/io.github.gasparegas.wildledger`
+
+Su Windows disinstalla Wildledger da *Impostazioni > App*, poi cancella
+`%APPDATA%\Wildledger` e `%LOCALAPPDATA%\io.github.gasparegas.wildledger`.
 
 ## Privacy
 
@@ -156,7 +179,7 @@ successivo e non usa pacchetti di terze parti. Apri Arena, poi nella cartella
 gioco. Da terminale: `sudo python3 -B -m wildledger scan` (Windows:
 `py -3 -m wildledger scan`), poi `python3 -m wildledger`. Se Arena non è nelle
 cartelle standard, Steam o Epic, imposta `ARENA_DIR` sulla cartella `MTGA` (su
-macOS dopo `sudo`). Anche il lettore Python non è stato provato su una vera
+macOS dopo `sudo`). Il lettore Python non è stato provato su una vera
 installazione Windows.
 
 ## Altro

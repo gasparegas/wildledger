@@ -254,8 +254,9 @@ function scanBar() {
 // The installed reader: asked for once, always by choice, always removable.
 let reader = { supported: false, installed: false, present: false };
 const remember = () => reader.supported && localStorage.getItem("remember") === "1";
-const whyPassword = open => el("details", { class: "why", open }, el("summary", {}, t("whyTitle")),
-  ["why1", "why2", "why3"].map(k => el("p", {}, t(k))));
+// Only macOS asks for a password, and only there can the reader be installed.
+const whyPassword = open => !reader.supported ? "" : el("details", { class: "why", open },
+  el("summary", {}, t("whyTitle")), ["why1", "why2", "why3"].map(k => el("p", {}, t(k))));
 function readerChoice() {
   if (!reader.supported) return "";
   if (reader.installed) return el("p", {}, t("installed"));
@@ -1011,6 +1012,8 @@ async function render(moveFocus) {
     link.setAttribute("aria-current", link.dataset.page === tab ? "page" : "false");
   }
   const page = document.getElementById("page");
+  if (desktop) reader = await desktop.invoke("reader_status").catch(() => reader);
+  if (turn !== drawing) return;
   if (desktop && !localStorage.getItem("seen")) {
     page.replaceChildren(...welcome());
     return;
@@ -1024,7 +1027,6 @@ async function render(moveFocus) {
   if (moveFocus) title.focus();
   try {
     summary ??= await api("/api/summary");
-    if (desktop) reader = await desktop.invoke("reader_status").catch(() => reader);
     terms = await load("terms");
     namesAsked ??= loadSetNames();
     await Promise.race([namesAsked, new Promise(done => setTimeout(done, 1500))]);
