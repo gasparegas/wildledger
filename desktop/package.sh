@@ -12,7 +12,10 @@ program="app/binaries/wildledger-scan-$triple$suffix"
 cp "target/release/wildledger-scan$suffix" "$program"
 # Sign before the app is built: it carries the hash of exactly these bytes.
 [ "$(uname)" != Darwin ] || codesign --force --sign - --identifier wildledger-scan "$program"
-python3 licenses.py
+# On Windows "python3" is often only a shortcut to the Store, which runs nothing.
+python=python3
+"$python" -c '' >/dev/null 2>&1 || python=python
+"$python" licenses.py
 if [ "$(uname)" != Darwin ]; then
     cd app && exec cargo tauri build --bundles nsis "$@"
 fi
